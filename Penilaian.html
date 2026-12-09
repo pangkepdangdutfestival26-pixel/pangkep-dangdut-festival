@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pangkep Dangdut Festival 2026 – Penilaian</title>
+<style>
+:root{--bg:#120b1f;--card:#1f1533;--tx:#f5efff;--mut:#a89bc4;--gold:#ffc83d;--acc:#ff4f8b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}
+h1{font-size:20px;margin:8px 0}
+input,select,button{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid #3b2d5a;background:#2a1d45;color:var(--tx);margin:6px 0}
+button{background:var(--acc);border:0;font-weight:700}
+label{display:block;margin-top:10px;color:var(--mut);font-size:14px}
+.msg{min-height:22px;margin:8px 0;color:var(--gold)}.msg.err{color:#ff8a8a}
+.total{font-size:28px;font-weight:800;text-align:center;margin:12px 0;color:var(--gold)}
+nav{display:flex;gap:8px;font-size:13px;margin-bottom:8px}nav a{color:var(--mut)}
+#papan main{max-width:none}
+#papan header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:14px}
+.card{position:relative;background:var(--card);border-radius:14px;overflow:hidden;border:3px solid transparent}
+.card.sorot{border-color:var(--gold)}
+.card .ph{width:100%;aspect-ratio:3/4;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:800;background:#33224f;color:var(--mut)}
+.card .rk{position:absolute;top:8px;left:8px;background:var(--acc);border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:800}
+.card.sorot .rk{background:var(--gold);color:#000}
+.card .in{padding:8px 10px}.card .nm{font-weight:700;font-size:15px}.card .sk{color:var(--gold);font-weight:800;font-size:20px}.card .no{color:var(--mut);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px;border-bottom:1px solid #3b2d5a;text-align:left}
+tr.sorot td{color:var(--gold)}
+</style>
+</head>
+<body>
+
+<section id="juri"><main>
+  <nav><a href="#juri">Juri</a><a href="#papan">Papan</a><a href="#panitia">Panitia</a></nav>
+  <h1>Penilaian Juri</h1>
+  <div id="jLoginBox">
+    <label>Nama juri</label><input id="jNama" autocomplete="off">
+    <label>PIN</label><input id="jPin" type="password" inputmode="numeric">
+    <button id="jLogin">Masuk</button>
+  </div>
+  <div id="jForm" hidden>
+    <div id="jInfo" style="color:var(--mut)"></div>
+    <label>Peserta</label><select id="jPeserta"></select>
+    <div id="jKrit"></div>
+    <div class="total" id="jTotal">–</div>
+    <button id="jKirim">Kirim Nilai</button>
+  </div>
+  <div class="msg" id="jMsg"></div>
+</main></section>
+
+<section id="papan" hidden><main>
+  <header><h1 id="pJudul">Pangkep Dangdut Festival 2026</h1><div id="pStatus" style="color:var(--mut)"></div></header>
+  <div id="grid"></div>
+</main></section>
+
+<section id="panitia" hidden><main>
+  <nav><a href="#juri">Juri</a><a href="#papan">Papan</a><a href="#panitia">Panitia</a></nav>
+  <h1>Rekap Panitia</h1>
+  <input id="pPin" type="password" placeholder="PIN panitia" inputmode="numeric">
+  <select id="pTahap"><option value="audisi">Audisi</option><option value="final">Grand Final</option></select>
+  <button id="pGo">Tampilkan</button>
+  <div class="msg" id="pMsg"></div>
+  <div style="overflow-x:auto"><table id="pTabel"></table></div>
+</main></section>
+
+<script>
+// GANTI dengan URL web app Apps Script (akhiran /exec)
+const API = 'GANTI_DENGAN_URL_WEB_APP';
+
+const $ = s => document.querySelector(s);
+const h = (t, a = {}, ...k) => { const e = document.createElement(t); Object.assign(e, a); k.forEach(x => e.append(x)); return e; };
+const call = async o => (await fetch(API + '?' + new URLSearchParams(o))).json();
+const msg = (id, t, err) => { const m = $(id); m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); };
+let timer;
+
+function route() {
+  const r = location.hash.slice(1) || 'juri';
+  ['juri', 'papan', 'panitia'].forEach(v => $('#' + v).hidden = !r.startsWith(v));
+  clearInterval(timer);
+  if (r.startsWith('papan')) startPapan(r === 'papan-final' ? 'final' : 'audisi');
+}
+addEventListener('hashchange', route);
+
+/* ---------- JURI ---------- */
+let J = null;
+$('#jLogin').onclick = async () => {
+  msg('#jMsg', 'Masuk…');
+  try {
+    const nama = $('#jNama').value, pin = $('#jPin').value;
+    const d = await call({ api: 'login', juri: nama, pin });
+    if (!d.ok) throw new Error(d.error);
+    J = { ...d, nama, pin };
+    showJuri();
+    msg('#jMsg', '');
+  } catch (e) { msg('#jMsg', e.message, 1); }
+};
+
+function fillPeserta(keep) {
+  const sel = $('#jPeserta');
+  sel.textContent = '';
+  J.peserta.forEach(p => sel.append(h('option', {
+    value: p.regId,
+    textContent: (p.sudah ? '✓ ' : '') + (p.no ? 'No. ' + p.no + ' – ' : '') + p.nama
+  })));
+  if (keep) sel.value = keep;
+}
+
+function showJuri() {
+  $('#jLoginBox').hidden = true;
+  $('#jForm').hidden = false;
+  $('#jInfo').textContent = (J.tahap === 'final' ? 'Grand Final' : 'Audisi') + (J.ruangan ? ' · Ruangan ' + J.ruangan : '') + ' · ' + J.juri;
+  fillPeserta();
+  const box = $('#jKrit');
+  box.textContent = '';
+  J.kriteria.forEach((k, i) => {
+    const inp = h('input', { type: 'number', inputMode: 'numeric', min: 1, max: 100, id: 'k' + i, placeholder: '1–100' });
+    inp.oninput = hitung;
+    box.append(h('label', { textContent: k.nama + ' (' + k.bobot + '%)' }), inp);
+  });
+  hitung();
+}
+
+function nilaiForm() { return J.kriteria.map((k, i) => $('#k' + i).value); }
+
+function hitung() {
+  const v = nilaiForm();
+  $('#jTotal').textContent = v.some(x => x === '') ? '–' :
+    (Math.round(v.reduce((a, x, i) => a + Number(x) * J.kriteria[i].bobot / 100, 0) * 100) / 100).toFixed(2);
+}
+
+$('#jKirim').onclick = async () => {
+  const v = nilaiForm(), sel = $('#jPeserta');
+  if (v.some(x => x === '' || x < 1 || x > 100 || x % 1)) return msg('#jMsg', 'Isi semua nilai dengan angka bulat 1–100.', 1);
+  const p = J.peserta.find(x => x.regId === sel.value);
+  if (!confirm('Kirim nilai ' + $('#jTotal').textContent + ' untuk ' + p.nama + '?\nNilai tidak bisa diubah setelah dikirim.')) return;
+  msg('#jMsg', 'Mengirim…');
+  try {
+    const d = await call({ api: 'submit', juri: J.nama, pin: J.pin, regId: p.regId, n: v.join(',') });
+    if (!d.ok) throw new Error(d.error);
+    p.sudah = true;
+    fillPeserta(p.regId);
+    J.kriteria.forEach((k, i) => $('#k' + i).value = '');
+    hitung();
+    msg('#jMsg', 'Terkirim: ' + d.nilai.toFixed(2) + ' untuk ' + p.nama);
+  } catch (e) { msg('#jMsg', e.message, 1); }
+};
+
+/* ---------- PAPAN SKOR (foto bergeser otomatis) ---------- */
+const cards = {}, fotoCache = {};
+
+function makeCard(i) {
+  const c = h('div', { className: 'card' });
+  c.append(h('div', { className: 'rk' }), h('div', { className: 'ph' }), h('div', { className: 'in' },
+    h('div', { className: 'no' }), h('div', { className: 'nm' }), h('div', { className: 'sk' })));
+  return c;
+}
+
+function isiCard(c, i, sorot) {
+  c.classList.toggle('sorot', i.rank <= sorot);
+  c.querySelector('.rk').textContent = i.rank;
+  c.querySelector('.no').textContent = i.no ? 'No. ' + i.no : '';
+  c.querySelector('.nm').textContent = i.nama;
+  c.querySelector('.sk').textContent = i.nilai.toFixed(2);
+  const f = fotoCache[i.regId], old = c.querySelector('.ph');
+  if (f && old.tagName !== 'IMG') { const im = h('img', { className: 'ph', src: f }); old.replaceWith(im); }
+  else if (!f && old.tagName !== 'IMG') old.textContent = (i.nama || '?').trim().charAt(0).toUpperCase();
+}
+
+async function tickPapan(tahap) {
+  try {
+    const d = await call({ api: 'papan', tahap });
+    if (!d.ok) return;
+    const need = d.items.filter(i => !(i.regId in fotoCache)).map(i => i.regId);
+    if (need.length) {
+      const f = await call({ api: 'foto', ids: need.join(',') });
+      need.forEach(id => fotoCache[id] = (f.foto && f.foto[id]) || '');
+    }
+    const first = {};
+    Object.keys(cards).forEach(id => first[id] = cards[id].getBoundingClientRect());
+    const ada = new Set(d.items.map(i => i.regId));
+    Object.keys(cards).forEach(id => { if (!ada.has(id)) { cards[id].remove(); delete cards[id]; } });
+    const grid = $('#grid');
+    d.items.forEach(i => {
+      const c = cards[i.regId] || (cards[i.regId] = makeCard(i));
+      isiCard(c, i, d.sorot);
+      grid.append(c); // urutan DOM mengikuti peringkat
+    });
+    d.items.forEach(i => {
+      const c = cards[i.regId], f = first[i.regId];
+      if (!f) return;
+      const l = c.getBoundingClientRect(), dx = f.left - l.left, dy = f.top - l.top;
+      if (dx || dy) c.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 700, easing: 'ease' });
+    });
+    $('#pStatus').textContent = d.total + ' peserta sudah dinilai lengkap · ' + d.menunggu + ' menunggu';
+  } catch (e) { /* jaringan putus: coba lagi di putaran berikutnya */ }
+}
+
+function startPapan(tahap) {
+  Object.keys(cards).forEach(id => { cards[id].remove(); delete cards[id]; });
+  $('#pJudul').textContent = 'Pangkep Dangdut Festival 2026 · ' + (tahap === 'final' ? 'Grand Final' : 'Audisi');
+  tickPapan(tahap);
+  timer = setInterval(() => tickPapan(tahap), 4000);
+}
+
+/* ---------- REKAP PANITIA ---------- */
+$('#pGo').onclick = async () => {
+  msg('#pMsg', 'Memuat…');
+  try {
+    const d = await call({ api: 'rekap', pin: $('#pPin').value, tahap: $('#pTahap').value });
+    if (!d.ok) throw new Error(d.error);
+    const t = $('#pTabel');
+    t.textContent = '';
+    t.append(h('tr', {}, ...['#', 'No', 'Nama', 'Nilai', 'Nilai per juri'].map(x => h('th', { textContent: x }))));
+    d.items.forEach(i => {
+      const tr = h('tr', { className: i.rank <= d.sorot ? 'sorot' : '' });
+      [i.rank, i.no, i.nama, i.nilai.toFixed(2), i.juri.map(j => j[0] + ': ' + j[1].toFixed(2)).join(' · ')]
+        .forEach(x => tr.append(h('td', { textContent: x })));
+      t.append(tr);
+    });
+    msg('#pMsg', d.items.length + ' peserta lengkap · ' + d.menunggu.length + ' menunggu penilaian');
+  } catch (e) { msg('#pMsg', e.message, 1); }
+};
+
+route();
+</script>
+</body>
+</html>
