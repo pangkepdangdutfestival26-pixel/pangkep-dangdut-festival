@@ -42,9 +42,11 @@ tr.sorot td{color:var(--gold)}
   <div id="jForm" hidden>
     <div id="jInfo" style="color:var(--mut)"></div>
     <label>Peserta</label><select id="jPeserta"></select>
+    <img id="jFoto" alt="" style="display:none;width:140px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;margin:8px 0">
     <div id="jKrit"></div>
     <div class="total" id="jTotal">–</div>
     <button id="jKirim">Kirim Nilai</button>
+    <button id="jKeluar" style="background:#3b2d5a">Keluar</button>
   </div>
   <div class="msg" id="jMsg"></div>
 </main></section>
@@ -65,7 +67,7 @@ tr.sorot td{color:var(--gold)}
 </main></section>
 
 <script>
-// URL web app Apps Script (akhiran /exec)
+// GANTI dengan URL web app Apps Script (akhiran /exec)
 const API = 'https://script.google.com/macros/s/AKfycbxekkFcJUZUPXv-54m7MYX-AZNJMqKquB42J8ZrDURppxmlLcWF9ekt30DddbxE0upC/exec';
 
 const $ = s => document.querySelector(s);
@@ -96,6 +98,19 @@ $('#jLogin').onclick = async () => {
   } catch (e) { msg('#jMsg', e.message, 1); }
 };
 
+const fotoJuri = {};
+async function tampilFoto() {
+  const im = $('#jFoto'), id = $('#jPeserta').value;
+  im.style.display = 'none';
+  if (!id) return;
+  if (!(id in fotoJuri)) {
+    try { const d = await call({ api: 'foto', ids: id }); fotoJuri[id] = (d.foto && d.foto[id]) || ''; }
+    catch (e) { return; }
+  }
+  if ($('#jPeserta').value === id && fotoJuri[id]) { im.src = fotoJuri[id]; im.style.display = 'block'; }
+}
+$('#jPeserta').onchange = tampilFoto;
+
 function fillPeserta(keep) {
   const sel = $('#jPeserta');
   sel.textContent = '';
@@ -104,6 +119,7 @@ function fillPeserta(keep) {
     textContent: (p.sudah ? '✓ ' : '') + (p.no ? 'No. ' + p.no + ' – ' : '') + p.nama
   })));
   if (keep) sel.value = keep;
+  tampilFoto();
 }
 
 function showJuri() {
@@ -144,6 +160,15 @@ $('#jKirim').onclick = async () => {
     hitung();
     msg('#jMsg', 'Terkirim: ' + d.nilai.toFixed(2) + ' untuk ' + p.nama);
   } catch (e) { msg('#jMsg', e.message, 1); }
+};
+
+$('#jKeluar').onclick = () => {
+  J = null;
+  $('#jNama').value = '';
+  $('#jPin').value = '';
+  $('#jForm').hidden = true;
+  $('#jLoginBox').hidden = false;
+  msg('#jMsg', 'Anda sudah keluar.');
 };
 
 /* ---------- PAPAN SKOR (foto bergeser otomatis) ---------- */
