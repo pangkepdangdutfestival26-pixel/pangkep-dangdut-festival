@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Admin - Pangkep Dangdut Festival 2026</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f8;color:#172b36;font:14px/1.5 Arial,sans-serif}
+header{background:#123b50;color:#fff;padding:18px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:3px solid #d6ad52}
+main{max-width:1180px;margin:20px auto;padding:0 14px}
+.hidden{display:none!important}
+.box{background:#fff;border:1px solid #e3e9ed;border-radius:14px;padding:16px;margin-bottom:16px}
+.login{max-width:420px;margin:60px auto}
+h2{margin:0 0 10px;color:#123b50}
+input,select,textarea{width:100%;border:1px solid #d8e0e5;border-radius:9px;padding:10px;font:inherit;margin:5px 0;background:#fff}
+input[type=checkbox]{width:auto}
+button{background:#123b50;color:#fff;border:1px solid #ffffff55;border-radius:9px;padding:9px 14px;cursor:pointer;font-weight:700}
+button.alt{background:#fff;color:#123b50;border-color:#d6e0e5}
+button:disabled{opacity:.55}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>input,.row>select{flex:1;min-width:180px;width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.grid .box{margin:0}
+.n{font-size:26px;font-weight:800;color:#123b50}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:700px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid #edf1f3;white-space:nowrap}
+#recipients{max-height:260px;overflow:auto;border:1px solid #e3e9ed;border-radius:10px;padding:8px;margin:8px 0}
+#recipients label{display:block;padding:6px;border-bottom:1px solid #eee;overflow-wrap:anywhere}
+#modal{position:fixed;inset:0;background:#102c3b99;overflow:auto;padding:16px;z-index:5}
+#modal .box{max-width:850px;margin:auto}
+#photos img{width:100%;height:280px;object-fit:contain;background:#f5f7f8;border-radius:10px}
+.msg{color:#19734c;margin-top:8px}
+.pre{white-space:pre-wrap}
+</style>
+</head>
+<body>
+<header>
+  <b>PANGKEP DANGDUT FESTIVAL 2026 · ADMIN</b>
+  <button id="logoutBtn" class="hidden" onclick="logout()">Keluar</button>
+</header>
+<main>
+  <section id="loginView" class="box login">
+    <h2>Login Panitia</h2>
+    <input id="password" type="password" placeholder="Password admin" onkeydown="if(event.key==='Enter')login()">
+    <button id="loginBtn" onclick="login()">Masuk Dashboard</button>
+    <div id="loginError" class="msg"></div>
+  </section>
+
+  <section id="appView" class="hidden">
+    <div class="grid">
+      <div class="box"><div class="n" id="total">0</div>Total Pendaftar</div>
+      <div class="box"><div class="n" id="remaining">100</div>Sisa Kuota</div>
+      <div class="box"><div class="n" id="verified">0</div>Terverifikasi</div>
+      <div class="box"><div class="n" id="pending">0</div>Menunggu Verifikasi</div>
+    </div>
+
+    <div class="box">
+      <div class="row">
+        <input id="search" placeholder="Cari nama, nomor daftar, HP, kecamatan..." oninput="renderRows()">
+        <select id="filter" onchange="loadData()">
+          <option>Semua</option><option>Menunggu Verifikasi</option><option>Terverifikasi</option><option>Ditolak</option>
+        </select>
+        <button onclick="loadData()">Muat ulang</button>
+        <button onclick="exportCsv()">Ekspor CSV</button>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>No. Pendaftaran</th><th>Nama</th><th>Usia</th><th>Domisili</th><th>Lagu</th><th>Status</th><th>No. Dada</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>Email Center</h2>
+      <div class="row">
+        <select id="emailFilter">
+          <option>Semua</option><option>Menunggu Verifikasi</option><option>Terverifikasi</option><option>Ditolak</option>
+        </select>
+        <button onclick="loadRecipients()">Muat Penerima</button>
+        <button class="alt" onclick="selectAll(true)">Pilih Semua</button>
+        <button class="alt" onclick="selectAll(false)">Kosongkan</button>
+      </div>
+      <div id="count"></div>
+      <div id="recipients">Klik Muat Penerima.</div>
+      <input id="subject" maxlength="200" placeholder="Subjek email">
+      <textarea id="message" rows="8" placeholder="Isi email"></textarea>
+      <small>Variabel: {nama}, {nomor_pendaftaran}, {nomor_dada}, {status}</small>
+      <div class="row">
+        <button class="alt" onclick="preview()">Lihat Preview</button>
+        <button id="sendBtn" onclick="sendEmail()">Kirim Email</button>
+        <button class="alt" onclick="loadHistory()">Riwayat Email</button>
+      </div>
+      <div id="emailStatus" class="msg"></div>
+      <div id="preview" class="pre"></div>
+      <div id="history" class="scroll"></div>
+    </div>
+  </section>
+</main>
+
+<div id="modal" class="hidden">
+  <div class="box">
+    <div class="row" style="justify-content:space-between">
+      <h2 id="dName"></h2>
+      <button class="alt" onclick="$('modal').classList.add('hidden')">Tutup</button>
+    </div>
+    <div id="dInfo"></div>
+    <div id="photos" class="grid"></div>
+    <label>Status Verifikasi</label>
+    <select id="editStatus"><option>Menunggu Verifikasi</option><option>Terverifikasi</option><option>Ditolak</option></select>
+    <label>Nomor Dada</label>
+    <input id="editChest" placeholder="Contoh: 001">
+    <label>Catatan Panitia</label>
+    <textarea id="editNote" rows="2"></textarea>
+    <button id="saveBtn" onclick="saveDetail()">Simpan Perubahan</button>
+    <div id="saveMsg" class="msg"></div>
+  </div>
+</div>
+
+<script>
+let token = '', allRows = [], activeReg = '', recipients = [];
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// GANTI dengan link Web App Anda yang berakhiran /exec
+const API = 'https://script.google.com/macros/s/AKfycbxekkFcJUZUPXv-54m7MYX-AZNJMqKquB42J8ZrDURppxmlLcWF9ekt30DddbxE0upC/exec';
+const call = async (fn, ...args) => {
+  const res = await fetch(API, {method: 'POST', body: JSON.stringify({fn, args})});
+  const j = await res.json();
+  if (!j.ok) throw new Error(j.error);
+  return j.data;
+};
+
+async function login() {
+  $('loginBtn').disabled = true;
+  $('loginError').textContent = '';
+  try {
+    const r = await call('adminLogin', $('password').value);
+    if (!r.ok) throw new Error(r.error);
+    token = r.token;
+    $('password').value = '';
+    $('loginView').classList.add('hidden');
+    $('appView').classList.remove('hidden');
+    $('logoutBtn').classList.remove('hidden');
+    await loadData();
+  } catch (e) { $('loginError').textContent = e.message; }
+  finally { $('loginBtn').disabled = false; }
+}
+
+async function logout() {
+  try { await call('adminLogout', token); } catch (e) {}
+  token = ''; allRows = []; recipients = [];
+  $('rows').innerHTML = $('recipients').innerHTML = $('history').innerHTML = $('preview').innerHTML = '';
+  $('appView').classList.add('hidden');
+  $('logoutBtn').classList.add('hidden');
+  $('loginView').classList.remove('hidden');
+}
+
+async function loadData() {
+  try {
+    const r = await call('adminGetDashboard', token, '', $('filter').value);
+    ['total','remaining','verified','pending'].forEach(k => $(k).textContent = r[k]);
+    allRows = r.rows || [];
+    renderRows();
+  } catch (e) {
+    alert(e.message);
+    if (e.message.toLowerCase().includes('sesi')) logout();
+  }
+}
+
+function renderRows() {
+  const q = $('search').value.toLowerCase().trim();
+  const list = allRows.filter(x => [x.regId,x.name,x.phone,x.district,x.village,x.song].join(' ').toLowerCase().includes(q));
+  $('rows').innerHTML = list.map(x => `<tr>
+    <td><b>${esc(x.regId)}</b><br><small>${esc(x.timestamp)}</small></td>
+    <td>${esc(x.name)}</td><td>${esc(x.age)}</td>
+    <td>${esc(x.village)}, ${esc(x.district)}</td>
+    <td>${esc(x.song)}</td><td>${esc(x.status)}</td><td>${esc(x.chest || '-')}</td>
+    <td><button class="alt" onclick="openDetail('${encodeURIComponent(x.regId)}')">Detail</button></td>
+  </tr>`).join('') || '<tr><td colspan="8">Belum ada data.</td></tr>';
+}
+
+async function openDetail(id) {
+  activeReg = decodeURIComponent(id);
+  $('dName').textContent = 'Memuat...';
+  $('dInfo').innerHTML = $('photos').innerHTML = $('saveMsg').textContent = '';
+  $('saveBtn').disabled = true;
+  $('modal').classList.remove('hidden');
+  try {
+    const d = await call('adminGetParticipant', token, activeReg);
+    if (d.regId !== activeReg) return;
+    $('dName').textContent = d.name;
+    $('dInfo').innerHTML = [
+      ['Nomor Pendaftaran', d.regId], ['Tempat, tanggal lahir', d.birthPlace + ', ' + d.birthDate],
+      ['Usia', d.age + ' tahun'], ['Jenis kelamin', d.gender], ['Jenis identitas', d.idType],
+      ['NIK', d.nikMasked], ['Kecamatan', d.district], ['Desa/Kelurahan', d.village],
+      ['Alamat', d.address], ['Nomor HP', d.phone], ['Email', d.email], ['Lagu audisi', d.song],
+      ['Orang tua/wali', d.guardian], ['HP wali', d.guardianPhone]
+    ].map(f => `<div><small>${f[0]}:</small> <b>${esc(f[1] || '-')}</b></div>`).join('');
+    $('photos').innerHTML = [['Foto Close-up', d.closeup], ['Foto Full Body', d.fullbody], ['Dokumen KTP/KIA', d.idDocument]]
+      .map(p => `<div><b>${p[0]}</b>${p[1]
+        ? `<img alt="${p[0]}" src="data:${esc(p[1].mimeType)};base64,${p[1].base64}">`
+        : '<div>Tidak dapat ditampilkan.</div>'}</div>`).join('');
+    $('editStatus').value = d.status;
+    $('editChest').value = d.chest;
+    $('editNote').value = d.note;
+    $('saveBtn').disabled = false;
+  } catch (e) { $('dInfo').textContent = e.message; }
+}
+
+async function saveDetail() {
+  $('saveBtn').disabled = true;
+  $('saveMsg').textContent = 'Menyimpan...';
+  try {
+    const r = await call('adminUpdateParticipant', token, activeReg, $('editStatus').value, $('editChest').value, $('editNote').value);
+    $('saveMsg').textContent = r.message;
+    await loadData();
+  } catch (e) { $('saveMsg').textContent = e.message; }
+  finally { $('saveBtn').disabled = false; }
+}
+
+function exportCsv() {
+  const keys = ['regId','name','age','district','village','phone','song','status','chest','timestamp'];
+  const lines = [['Nomor Pendaftaran','Nama','Usia','Kecamatan','Desa','No HP','Lagu Audisi','Status','Nomor Dada','Waktu Daftar'],
+    ...allRows.map(x => keys.map(k => x[k]))];
+  const csv = '\ufeff' + lines.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
+  a.download = 'Daftar_Peserta_PDF_2026.csv';
+  a.click();
+}
+
+const selected = () => [...document.querySelectorAll('.pick:checked')].map(el => el.value);
+function selectAll(on) { document.querySelectorAll('.pick').forEach(el => el.checked = on); }
+
+async function loadRecipients() {
+  $('recipients').textContent = 'Memuat...';
+  try {
+    const r = await call('adminGetEmailRecipients', token, $('emailFilter').value);
+    recipients = r.recipients || [];
+    $('count').textContent = recipients.length + ' penerima.';
+    $('recipients').innerHTML = recipients.map(p =>
+      `<label><input type="checkbox" class="pick" value="${esc(p.regId)}"> <b>${esc(p.name)}</b> · ${esc(p.email)} · ${esc(p.status)}</label>`
+    ).join('') || 'Tidak ada penerima.';
+  } catch (e) { $('recipients').textContent = e.message; }
+}
+
+function preview() {
+  const p = recipients.find(x => selected().includes(x.regId)) || recipients[0];
+  if (!p) return alert('Muat penerima terlebih dahulu.');
+  const fill = t => t.replace(/\{nama\}/gi, p.name).replace(/\{nomor_pendaftaran\}/gi, p.regId)
+    .replace(/\{nomor_dada\}/gi, p.chest || '-').replace(/\{status\}/gi, p.status);
+  $('preview').textContent = 'Subjek: ' + fill($('subject').value) + '\n\n' + fill($('message').value);
+}
+
+async function sendEmail() {
+  const subject = $('subject').value.trim(), message = $('message').value.trim(), ids = selected();
+  if (!subject || !message) return alert('Subjek dan isi email wajib diisi.');
+  if (!ids.length) return alert('Pilih penerima terlebih dahulu.');
+  if (!confirm('Kirim email ke ' + ids.length + ' peserta?')) return;
+  $('sendBtn').disabled = true;
+  $('emailStatus').textContent = 'Mengirim...';
+  try {
+    const r = await call('adminSendBulkEmail', token,
+      {subject, message, filter: $('emailFilter').value, sendToAll: false, selectedIds: ids});
+    const ok = r.results.filter(x => x.status === 'Berhasil').map(x => x.regId);
+    document.querySelectorAll('.pick').forEach(el => { if (ok.includes(el.value)) el.checked = false; });
+    $('emailStatus').textContent = 'Terkirim: ' + r.berhasil + ', gagal: ' + r.gagal +
+      ', belum diproses: ' + r.belumDiproses + (r.belumDiproses ? '. Klik Kirim lagi untuk sisanya.' : '');
+  } catch (e) { $('emailStatus').textContent = 'Gagal: ' + e.message; }
+  finally { $('sendBtn').disabled = false; }
+}
+
+async function loadHistory() {
+  $('history').textContent = 'Memuat...';
+  try {
+    const r = await call('adminGetEmailHistory', token);
+    const h = r.history || [];
+    $('history').innerHTML = h.length
+      ? '<table><tr><th>Waktu</th><th>Nama</th><th>Email</th><th>Subjek</th><th>Status</th></tr>' +
+        h.map(x => '<tr>' + [x.waktu, x.nama, x.email, x.subjek, x.status].map(v => '<td>' + esc(v) + '</td>').join('') + '</tr>').join('') +
+        '</table>'
+      : 'Belum ada riwayat email.';
+  } catch (e) { $('history').textContent = e.message; }
+}
+</script>
+</body>
+</html>
