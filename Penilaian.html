@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
 <title>Pangkep Dangdut Festival 2026 – Penilaian</title>
 <style>
 :root{--bg:#120b1f;--card:#1f1533;--tx:#f5efff;--mut:#a89bc4;--gold:#ffc83d;--acc:#ff4f8b}
@@ -82,6 +84,16 @@ const call = async o => (await fetch(API + '?' + new URLSearchParams(o))).json()
 const msg = (id, t, err) => { const m = $(id); m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); };
 let timer = null, gen = 0, gagal = 0;
 
+// Cache ringan di perangkat (localStorage): mempercepat tampilan ulang (foto & papan)
+// tanpa menunggu jaringan, murni sisi klien, tidak mengubah data/tampilan.
+function lsGet(key, fallback) {
+  try { const v = localStorage.getItem('pdf26_' + key); return v ? JSON.parse(v) : fallback; }
+  catch (e) { return fallback; }
+}
+function lsSet(key, val) {
+  try { localStorage.setItem('pdf26_' + key, JSON.stringify(val)); } catch (e) { /* kuota penuh, abaikan */ }
+}
+
 function route() {
   const r = location.hash.slice(1) || 'juri';
   ['juri', 'papan', 'panitia'].forEach(v => $('#' + v).hidden = !r.startsWith(v));
@@ -104,7 +116,7 @@ $('#jLogin').onclick = async () => {
   } catch (e) { msg('#jMsg', e.message, 1); }
 };
 
-const fotoJuri = {};
+const fotoJuri = lsGet('fotoJuri', {});
 async function tampilFoto() {
   const im = $('#jFoto'), id = $('#jPeserta').value;
   im.style.display = 'none';
@@ -112,7 +124,7 @@ async function tampilFoto() {
   if (!fotoJuri[id]) {
     try {
       const d = await call({ api: 'foto', juri: J.nama, pin: J.pin, ids: id });
-      if (d.foto && d.foto[id]) fotoJuri[id] = d.foto[id]; // kegagalan tidak disimpan
+      if (d.foto && d.foto[id]) { fotoJuri[id] = d.foto[id]; lsSet('fotoJuri', fotoJuri); } // kegagalan tidak disimpan
     } catch (e) { return; }
   }
   if (J && $('#jPeserta').value === id && fotoJuri[id]) { im.src = fotoJuri[id]; im.style.display = 'block'; }
@@ -201,7 +213,7 @@ $('#jKeluar').onclick = () => {
 };
 
 /* ---------- PAPAN SKOR ---------- */
-const cards = {}, fotoCache = {}, fotoMinta = new Set();
+const cards = {}, fotoCache = lsGet('foto', {}), fotoMinta = new Set();
 
 function makeCard() {
   const c = h('div', { className: 'card' });
@@ -234,6 +246,7 @@ async function ambilFoto(tahap, items, g) {
   try {
     const f = await call({ api: 'foto', tahap, ids: ids.join(',') });
     ids.forEach(id => { if (f.foto && f.foto[id]) fotoCache[id] = f.foto[id]; });
+    lsSet('foto', fotoCache);
   } catch (e) { /* coba lagi nanti */ }
   ids.forEach(id => fotoMinta.delete(id));
   if (g !== gen) return;
@@ -261,6 +274,7 @@ async function tickPapan(tahap, g) {
     if (dx || dy) c.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 700, easing: 'ease' });
   });
   $('#pStatus').textContent = d.total + ' peserta sudah dinilai lengkap · ' + d.menunggu + ' menunggu';
+  lsSet('papan_' + tahap, { items: d.items, sorot: d.sorot, total: d.total, menunggu: d.menunggu });
   ambilFoto(tahap, d.items, g);
 }
 
@@ -280,6 +294,18 @@ function startPapan(tahap) {
   Object.keys(cards).forEach(id => { cards[id].remove(); delete cards[id]; });
   gagal = 0;
   $('#pJudul').textContent = 'Pangkep Dangdut Festival 2026 · ' + (tahap === 'final' ? 'Grand Final' : 'Audisi');
+  // Tampilkan dulu hasil terakhir yang tersimpan di perangkat (instan),
+  // sambil menunggu data terbaru dari server di belakang layar.
+  const cache = lsGet('papan_' + tahap, null);
+  if (cache && cache.items) {
+    const grid = $('#grid');
+    cache.items.forEach(i => {
+      const c = cards[i.regId] || (cards[i.regId] = makeCard());
+      isiCard(c, i, cache.sorot);
+      grid.append(c);
+    });
+    $('#pStatus').textContent = cache.total + ' peserta sudah dinilai lengkap · ' + cache.menunggu + ' menunggu';
+  }
   loopPapan(tahap, gen);
 }
 
