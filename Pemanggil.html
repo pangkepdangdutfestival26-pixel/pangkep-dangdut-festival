@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pemanggil Peserta - Pangkep Dangdut Festival 2026</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f8;color:#172b36;font:14px/1.5 Arial,sans-serif}
+header{background:#123b50;color:#fff;padding:16px 18px;border-bottom:3px solid #d6ad52}
+header h1{margin:0;font-size:18px}
+header small{color:#d9e6ec}
+main{max-width:1040px;margin:18px auto;padding:0 14px}
+.box{background:#fff;border:1px solid #e3e9ed;border-radius:14px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select{border:1px solid #d8e0e5;border-radius:9px;padding:10px 12px;font:inherit;background:#fff}
+input{flex:1;min-width:200px}
+button{background:#123b50;color:#fff;border:0;border-radius:9px;padding:10px 14px;cursor:pointer;font-weight:700}
+button.alt{background:#fff;color:#123b50;border:1px solid #d6e0e5}
+button.sm{padding:6px 10px;font-size:12px}
+.scroll{overflow:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;min-width:680px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid #edf1f3}
+.urut-badge{display:inline-block;min-width:34px;text-align:center;background:#123b50;color:#fff;font-weight:800;border-radius:8px;padding:4px 8px}
+.st-tampil{background:#fff6dc!important}
+.st-selesai{opacity:.65;background:#f7faf9}
+.tag{display:inline-block;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.tag-wait{background:#eef2f5;color:#415663}
+.tag-now{background:#ffe599;color:#664d00}
+.tag-done{background:#d9f2e6;color:#135c3b}
+.msg{color:#19734c;margin-top:8px;font-size:13px}
+.err{color:#b3122e;margin-top:8px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>PEMANGGIL PESERTA — PANGKEP DANGDUT FESTIVAL 2026</h1>
+  <small>Tampilan khusus urutan tampil untuk tim panggung & pemanggil peserta</small>
+</header>
+<main>
+  <div class="box">
+    <div class="row">
+      <select id="tahap" onchange="loadUrutan()">
+        <option value="audisi">Tahap Audisi</option>
+        <option value="final">Grand Final</option>
+      </select>
+      <input id="cari" placeholder="Cari nomor urut, nomor dada, nama, atau lagu..." oninput="render()">
+      <button onclick="loadUrutan()">Muat Ulang</button>
+      <label style="display:flex;align-items:center;gap:6px;font-size:13px">
+        <input type="checkbox" id="autoRefresh" onchange="toggleAuto()"> Auto-refresh (30d)
+      </label>
+    </div>
+    <div id="info" class="msg">Memuat urutan tampil...</div>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>No. Urut</th>
+            <th>No. Dada</th>
+            <th>Nama Peserta</th>
+            <th>Lagu</th>
+            <th>Status Panggil</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<script>
+// GANTI dengan URL Web App (/exec) Google Apps Script Anda
+const API_URL = 'GANTI_DENGAN_URL_WEB_APP_EXEC';
+
+let items = [];
+let timer = null;
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function stateKey() {
+  return 'pdf26_panggil_' + $('tahap').value;
+}
+function getCallStates() {
+  try { return JSON.parse(localStorage.getItem(stateKey()) || '{}'); }
+  catch (e) { return {}; }
+}
+function setCallState(regId, val) {
+  const st = getCallStates();
+  if (val === 'wait') delete st[regId];
+  else st[regId] = val;
+  localStorage.setItem(stateKey(), JSON.stringify(st));
+  render();
+}
+
+async function loadUrutan() {
+  $('info').className = 'msg';
+  $('info').textContent = 'Memuat urutan tampil...';
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn: 'apiUrutanTampil_', args: [{ tahap: $('tahap').value }] })
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'Gagal memuat data.');
+    const payload = json.data || {};
+    items = Array.isArray(payload.items) ? payload.items : [];
+    $('info').textContent = 'Total peserta terurut: ' + items.length + ' · Terakhir diperbarui: ' + new Date().toLocaleTimeString('id-ID');
+    render();
+  } catch (err) {
+    $('info').className = 'err';
+    $('info').textContent = 'Error: ' + err.message;
+  }
+}
+
+function render() {
+  const q = $('cari').value.trim().toLowerCase();
+  const states = getCallStates();
+  const filtered = items.filter(x =>
+    [x.order, x.chest, x.name, x.song, x.regId].join(' ').toLowerCase().includes(q)
+  );
+
+  if (!filtered.length) {
+    $('tbody').innerHTML = '<tr><td colspan="6">Belum ada urutan tampil yang diacak atau cocok dengan pencarian.</td></tr>';
+    return;
+  }
+
+  $('tbody').innerHTML = filtered.map(x => {
+    const st = states[x.regId] || 'wait';
+    const rowCls = st === 'now' ? 'st-tampil' : (st === 'done' ? 'st-selesai' : '');
+    const badge = st === 'now'
+      ? '<span class="tag tag-now">Sedang Tampil</span>'
+      : (st === 'done'
+          ? '<span class="tag tag-done">Selesai</span>'
+          : '<span class="tag tag-wait">Menunggu</span>');
+
+    return `<tr class="${rowCls}">
+      <td><span class="urut-badge">${esc(x.order)}</span></td>
+      <td><b>${esc(x.chest || '-')}</b></td>
+      <td><b>${esc(x.name)}</b><br><small>${esc(x.regId)}</small></td>
+      <td>${esc(x.song || '-')}</td>
+      <td>${badge}</td>
+      <td>
+        <button class="sm" onclick="setCallState('${esc(x.regId)}','now')">Panggil</button>
+        <button class="sm alt" onclick="setCallState('${esc(x.regId)}','done')">Selesai</button>
+        <button class="sm alt" onclick="setCallState('${esc(x.regId)}','wait')">Reset</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function toggleAuto() {
+  if (timer) { clearInterval(timer); timer = null; }
+  if ($('autoRefresh').checked) {
+    timer = setInterval(loadUrutan, 30000);
+  }
+}
+
+loadUrutan();
+</script>
+</body>
+</html>
