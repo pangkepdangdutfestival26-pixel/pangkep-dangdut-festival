@@ -67,10 +67,24 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid #edf1f3;white-space:n
       </div>
       <div class="scroll">
         <table>
-          <thead><tr><th>No. Pendaftaran</th><th>Nama</th><th>Usia</th><th>Domisili</th><th>Lagu</th><th>Status</th><th>No. Dada</th><th></th></tr></thead>
+          <thead><tr><th>No. Pendaftaran</th><th>Nama</th><th>Usia</th><th>Domisili</th><th>Lagu</th><th>Status</th><th>No. Dada</th><th>Room</th><th>Urut</th><th></th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
+    </div>
+
+    <div class="box">
+      <h2>Room &amp; Urutan Tampil</h2>
+      <div id="roomSummary">Memuat...</div>
+      <div class="row">
+        <button onclick="acakRoom('semua')">Bagi Room &amp; acak urutan (semua)</button>
+        <button class="alt" onclick="acakRoom('baru')">Hanya peserta baru</button>
+        <button class="alt" onclick="showJadwal()">Lihat jadwal tampil</button>
+        <button class="alt" onclick="acakFinal(false)">Acak urutan Grand Final</button>
+      </div>
+      <small>Peserta berstatus Ditolak tidak ikut dibagi. Acak ulang "semua" dikunci setelah penilaian audisi dimulai. Gunakan "Hanya peserta baru" untuk pendaftar yang masuk belakangan.</small>
+      <div id="roomMsg" class="msg"></div>
+      <div id="jadwal" class="scroll"></div>
     </div>
 
     <div class="box">
@@ -112,6 +126,12 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid #edf1f3;white-space:n
     <select id="editStatus"><option>Menunggu Verifikasi</option><option>Terverifikasi</option><option>Ditolak</option></select>
     <label>Nomor Dada</label>
     <input id="editChest" placeholder="Contoh: 001">
+    <div class="row">
+      <div style="flex:1;min-width:150px"><label>Room</label>
+        <select id="editRoom"><option value="">Belum dibagi</option><option value="1">Room 1</option><option value="2">Room 2</option></select></div>
+      <div style="flex:1;min-width:150px"><label>Urutan tampil</label>
+        <input id="editUrut" type="number" min="1" max="999" placeholder="Kosong = belum ada"></div>
+    </div>
     <label>Catatan Panitia</label>
     <textarea id="editNote" rows="2"></textarea>
     <button id="saveBtn" onclick="saveDetail()">Simpan Perubahan</button>
@@ -163,6 +183,7 @@ async function loadData() {
     ['total','remaining','verified','pending'].forEach(k => $(k).textContent = r[k]);
     allRows = r.rows || [];
     renderRows();
+    loadRoomSummary();
   } catch (e) {
     alert(e.message);
     if (e.message.toLowerCase().includes('sesi')) logout();
@@ -176,9 +197,9 @@ function renderRows() {
     <td><b>${esc(x.regId)}</b><br><small>${esc(x.timestamp)}</small></td>
     <td>${esc(x.name)}</td><td>${esc(x.age)}</td>
     <td>${esc(x.village)}, ${esc(x.district)}</td>
-    <td>${esc(x.song)}</td><td>${esc(x.status)}</td><td>${esc(x.chest || '-')}</td>
+    <td>${esc(x.song)}</td><td>${esc(x.status)}</td><td>${esc(x.chest || '-')}</td><td>${esc(x.room || '-')}</td><td>${esc(x.order || '-')}</td>
     <td><button class="alt" onclick="openDetail('${encodeURIComponent(x.regId)}')">Detail</button></td>
-  </tr>`).join('') || '<tr><td colspan="8">Belum ada data.</td></tr>';
+  </tr>`).join('') || '<tr><td colspan="10">Belum ada data.</td></tr>';
 }
 
 async function openDetail(id) {
@@ -205,6 +226,8 @@ async function openDetail(id) {
     $('editStatus').value = d.status;
     $('editChest').value = d.chest;
     $('editNote').value = d.note;
+    $('editRoom').value = d.room || '';
+    $('editUrut').value = d.order || '';
     $('saveBtn').disabled = false;
   } catch (e) { $('dInfo').textContent = e.message; }
 }
@@ -214,21 +237,72 @@ async function saveDetail() {
   $('saveMsg').textContent = 'Menyimpan...';
   try {
     const r = await call('adminUpdateParticipant', token, activeReg, $('editStatus').value, $('editChest').value, $('editNote').value);
-    $('saveMsg').textContent = r.message;
+    const r2 = await call('adminSetRoomUrutan', token, activeReg, $('editRoom').value, $('editUrut').value);
+    $('saveMsg').textContent = r.message + ' ' + r2.message;
     await loadData();
   } catch (e) { $('saveMsg').textContent = e.message; }
   finally { $('saveBtn').disabled = false; }
 }
 
 function exportCsv() {
-  const keys = ['regId','name','age','district','village','phone','song','status','chest','timestamp'];
-  const lines = [['Nomor Pendaftaran','Nama','Usia','Kecamatan','Desa','No HP','Lagu Audisi','Status','Nomor Dada','Waktu Daftar'],
+  const keys = ['regId','name','age','district','village','phone','song','status','chest','room','order','timestamp'];
+  const lines = [['Nomor Pendaftaran','Nama','Usia','Kecamatan','Desa','No HP','Lagu Audisi','Status','Nomor Dada','Room','Urutan Tampil','Waktu Daftar'],
     ...allRows.map(x => keys.map(k => x[k]))];
-  const csv = '\ufeff' + lines.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  const csv = '\ufeff' + lines.map(r => r.map(v => '"' + String(v ?? '').replace(/^([=+\-@])/, "'$1").replace(/"/g, '""') + '"').join(',')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
   a.download = 'Daftar_Peserta_PDF_2026.csv';
   a.click();
+}
+
+async function loadRoomSummary() {
+  try {
+    const r = await call('adminRoomSummary', token);
+    $('roomSummary').textContent = 'Room 1: ' + r.room1 + ' · Room 2: ' + r.room2 + ' · Belum dibagi: ' + r.belum +
+      ' · Urutan final terisi: ' + r.finalTerisi + (r.nilaiMulai ? ' · Penilaian audisi sudah berjalan' : '');
+  } catch (e) { $('roomSummary').textContent = e.message; }
+}
+
+async function acakRoom(mode) {
+  const tanya = mode === 'baru'
+    ? 'Tambahkan peserta yang belum punya Room/urutan saja? Peserta lain tidak berubah.'
+    : 'Bagi SEMUA peserta ke Room 1 dan Room 2 serta acak urutan tampil dari awal? Pembagian lama akan diganti.';
+  if (!confirm(tanya)) return;
+  $('roomMsg').textContent = 'Memproses...';
+  try {
+    const r = await call('adminAcakRoomUrutan', token, mode);
+    $('roomMsg').textContent = r.message;
+    await loadData();
+  } catch (e) { $('roomMsg').textContent = e.message; }
+}
+
+async function acakFinal(paksa) {
+  if (!paksa && !confirm('Acak urutan tampil Grand Final untuk 10 besar hasil audisi?')) return;
+  $('roomMsg').textContent = 'Memproses...';
+  try {
+    const r = await call('adminAcakUrutanFinal', token, paksa);
+    $('roomMsg').textContent = r.message;
+    $('jadwal').innerHTML = '<table><tr><th>Urut</th><th>No. Dada</th><th>Nama</th></tr>' +
+      r.urutan.map(x => '<tr><td>' + x.urut + '</td><td>' + esc(x.no || '-') + '</td><td>' + esc(x.nama) + '</td></tr>').join('') + '</table>';
+    loadRoomSummary();
+  } catch (e) {
+    const m = String(e.message);
+    if (m.indexOf('BELUM_LENGKAP:') === 0) {
+      const sisa = m.split(':')[1];
+      $('roomMsg').textContent = '';
+      if (confirm(sisa + ' peserta belum selesai dinilai pada audisi. Tetap acak untuk finalis yang sudah lengkap nilainya?')) return acakFinal(true);
+    } else { $('roomMsg').textContent = m; }
+  }
+}
+
+function showJadwal() {
+  const ada = allRows.filter(x => x.room && x.order)
+    .sort((a, b) => a.room.localeCompare(b.room) || Number(a.order) - Number(b.order));
+  if (!ada.length) { $('jadwal').textContent = 'Belum ada pembagian room.'; return; }
+  $('jadwal').innerHTML = '<table><tr><th>Room</th><th>Urut</th><th>No. Dada</th><th>Nama</th><th>Lagu</th><th>Status</th></tr>' +
+    ada.map(x => '<tr><td>' + esc(x.room) + '</td><td>' + esc(x.order) + '</td><td>' + esc(x.chest || '-') + '</td><td>' +
+      esc(x.name) + '</td><td>' + esc(x.song) + '</td><td>' + esc(x.status) + '</td></tr>').join('') + '</table>' +
+    ($('filter').value !== 'Semua' ? '<small>Memakai filter status: ' + esc($('filter').value) + '</small>' : '');
 }
 
 const selected = () => [...document.querySelectorAll('.pick:checked')].map(el => el.value);
