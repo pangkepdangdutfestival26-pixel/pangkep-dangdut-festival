@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Papan Skor – Pangkep Dangdut Festival 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Paytone+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0618; --plum:#3a1466; --rose:#ff3d7f; --gold:#ffc83d; --gold2:#ff9d2e;
+  --tx:#fff6ff; --mut:#b9a8d8; --silver:#d9dff0; --bronze:#e59a62;
+  --fd:'Paytone One','Impact',system-ui,sans-serif; --fb:'Nunito',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  color:var(--tx);font:600 16px/1.4 var(--fb);
+  background:
+    radial-gradient(ellipse 60% 45% at 50% -8%,#6d2bb3 0,transparent 70%),
+    radial-gradient(ellipse 40% 40% at 100% 100%,#8a1f55aa 0,transparent 70%),
+    radial-gradient(ellipse 40% 40% at 0% 80%,#2a4fb066 0,transparent 70%),
+    var(--bg);
+  background-attachment:fixed;
+}
+/* sorot panggung: satu-satunya gerak dekoratif */
+.beam{position:fixed;top:-20vh;width:26vw;height:140vh;pointer-events:none;opacity:.14;
+  background:linear-gradient(180deg,#fff 0,transparent 75%);filter:blur(22px);transform-origin:50% 0}
+.beam.a{left:12%;animation:sway 9s ease-in-out infinite alternate}
+.beam.b{right:12%;animation:sway 11s ease-in-out infinite alternate-reverse}
+@keyframes sway{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@media (prefers-reduced-motion:reduce){.beam{animation:none}}
+
+main{position:relative;max-width:1180px;margin:auto;padding:18px 16px 56px}
+header{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center;text-align:center;padding:10px 0 4px}
+.logo{width:92px;height:92px;border-radius:50%;object-fit:cover;background:#fff;
+  border:4px solid var(--gold);box-shadow:0 0 0 6px #ffc83d33,0 10px 40px #ff3d7f66}
+.logo.fb{display:flex;align-items:center;justify-content:center;font-size:44px;background:linear-gradient(135deg,var(--rose),var(--gold2))}
+.ttl h1{margin:0;font:400 clamp(26px,5vw,48px)/1.05 var(--fd);letter-spacing:.5px;
+  background:linear-gradient(180deg,#fff 20%,var(--gold) 90%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 #0006)}
+.ttl p{margin:6px 0 0;color:var(--mut);font-size:clamp(14px,2vw,18px)}
+
+.stage{width:max-content;max-width:100%;margin:16px auto 4px;padding:8px 30px;border-radius:99px;font:400 clamp(18px,3vw,26px) var(--fd);
+  color:#fff;background:linear-gradient(135deg,#6d2bb3,var(--rose));box-shadow:0 6px 26px #ff3d7f55}
+body.final{background:
+    radial-gradient(ellipse 60% 45% at 50% -8%,#b3741a 0,transparent 70%),
+    radial-gradient(ellipse 40% 40% at 100% 100%,#a3123a99 0,transparent 70%),
+    radial-gradient(ellipse 40% 40% at 0% 80%,#5a1a8a77 0,transparent 70%),
+    #120806;background-attachment:fixed}
+body.final .stage{color:#2a1200;background:linear-gradient(135deg,var(--gold),var(--gold2));box-shadow:0 6px 30px #ffc83d66}
+body.final .stage::before{content:'👑 '}
+body.final .bar i{background:linear-gradient(90deg,var(--gold2),#fff3b0)}
+
+#list{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}
+@media(min-width:1000px){#list{grid-template-columns:1fr 1fr}.top{grid-column:1/-1}}
+
+.row{position:relative;display:grid;grid-template-columns:48px 60px 1fr auto;gap:14px;align-items:center;
+  padding:10px 18px 10px 12px;border-radius:18px;background:#ffffff0f;border:1px solid #ffffff1f;backdrop-filter:blur(6px)}
+.rk{font:400 28px var(--fd);text-align:center;color:var(--mut)}
+.ph{width:60px;height:60px;border-radius:50%;object-fit:cover;background:#4a2a7c;display:flex;align-items:center;justify-content:center;
+  font:400 26px var(--fd);color:var(--mut);border:2px solid #ffffff33}
+.nm{font:800 18px/1.2 var(--fb);overflow-wrap:anywhere}
+.no{color:var(--mut);font-size:13px;font-weight:700}
+.bar{height:6px;border-radius:9px;background:#ffffff1a;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--rose),var(--gold));transition:width .9s ease}
+.sk{font:400 30px var(--fd);color:var(--gold);text-align:right;min-width:92px;font-variant-numeric:tabular-nums}
+.lolos{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:99px;font:800 12px var(--fb);
+  color:#2a1200;background:var(--gold);vertical-align:middle}
+
+/* tiga teratas: bagian yang paling diingat */
+.top{padding:16px 24px 16px 16px;grid-template-columns:72px 104px 1fr auto;gap:18px;border-width:2px}
+.top .rk{font-size:52px}.top .ph{width:104px;height:104px;border-width:4px}
+.top .nm{font-size:clamp(20px,3.2vw,30px)}.top .sk{font-size:clamp(34px,5vw,54px)}.top .bar{height:9px}
+.top1{background:linear-gradient(120deg,#ffc83d33,#ff3d7f1f 70%);border-color:var(--gold);box-shadow:0 0 50px #ffc83d44}
+.top1 .rk,.top1 .ph{color:var(--gold);border-color:var(--gold)}
+.top2{border-color:var(--silver)}.top2 .rk{color:var(--silver)}.top2 .ph{border-color:var(--silver)}.top2 .sk{color:var(--silver)}
+.top3{border-color:var(--bronze)}.top3 .rk{color:var(--bronze)}.top3 .ph{border-color:var(--bronze)}.top3 .sk{color:var(--bronze)}
+
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:56px 12px;font-size:20px}
+footer{margin-top:22px;text-align:center;color:var(--mut);font-size:14px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#46e08a;margin-right:8px}
+.dot.off{background:#ff6b6b}
+
+@media(max-width:560px){
+  .row{grid-template-columns:34px 48px 1fr auto;gap:10px;padding:10px}
+  .ph{width:48px;height:48px;font-size:20px}.rk{font-size:22px}.sk{font-size:22px;min-width:64px}.nm{font-size:16px}
+  .top{grid-template-columns:44px 72px 1fr auto}.top .ph{width:72px;height:72px}.top .rk{font-size:34px}
+}
+</style>
+</head>
+<body>
+<div class="beam a"></div><div class="beam b"></div>
+<main>
+  <header>
+    <div id="logoBox"></div>
+    <div class="ttl">
+      <h1>Pangkep Dangdut Festival 2026</h1>
+      <p id="sub">Papan skor langsung</p>
+    </div>
+  </header>
+
+  <div class="stage" id="stage"></div>
+
+  <section id="list" aria-live="polite"></section>
+  <footer><span class="dot" id="dot"></span><span id="stat">Menghubungkan…</span></footer>
+</main>
+
+<script>
+/* ====== PENGATURAN ====== */
+// Logo: nama file di repo GitHub (mis. 'logo.png', paling andal), URL gambar lengkap,
+// atau ID file Google Drive (harus dibagikan "Siapa saja yang memiliki link").
+// Kosongkan untuk memakai lencana mikrofon.
+const LOGO = 'logo.svg';
+const POLL_MS = 10000;
+/* ======================== */
+
+const API = 'https://script.google.com/macros/s/AKfycbxekkFcJUZUPXv-54m7MYX-AZNJMqKquB42J8ZrDURppxmlLcWF9ekt30DddbxE0upC/exec';
+let tahap = new URLSearchParams(location.search).get('tahap') === 'final' ? 'final' : 'audisi';
+
+const $ = s => document.querySelector(s);
+const h = (t, a = {}, ...k) => { const e = document.createElement(t); Object.assign(e, a); k.forEach(x => e.append(x)); return e; };
+const call = async o => (await fetch(API + '?' + new URLSearchParams(o))).json();
+
+/* Logo */
+(function () {
+  const box = $('#logoBox');
+  const badge = () => box.replaceChildren(h('div', { className: 'logo fb', textContent: '🎤' }));
+  if (!LOGO) return badge();
+  const src = /[\/.]/.test(LOGO) ? LOGO : 'https://lh3.googleusercontent.com/d/' + LOGO;
+  const im = h('img', { className: 'logo', alt: 'Logo Pangkep Dangdut Festival', src });
+  im.onerror = badge;
+  box.append(im);
+})();
+
+/* Papan */
+const cards = {}, foto = {}, minta = new Set();
+let timer = null, gen = 0, gagal = 0;
+
+function makeRow() {
+  const r = h('div', { className: 'row' });
+  r.append(h('div', { className: 'rk' }), h('div', { className: 'ph' }),
+    h('div', {}, h('div', { className: 'nm' }), h('div', { className: 'no' }), h('div', { className: 'bar' }, h('i'))),
+    h('div', { className: 'sk', textContent: '0.00' }));
+  return r;
+}
+
+function pasangFoto(r, id, nama) {
+  const ph = r.querySelector('.ph');
+  if (ph.tagName === 'IMG') return;
+  if (foto[id]) ph.replaceWith(h('img', { className: 'ph', src: foto[id], alt: '' }));
+  else ph.textContent = (nama || '?').trim().charAt(0).toUpperCase();
+}
+
+function hitungNaik(el, ke) {
+  const dari = parseFloat(el.dataset.v || '0');
+  el.dataset.v = ke;
+  if (dari === ke || matchMedia('(prefers-reduced-motion:reduce)').matches) { el.textContent = ke.toFixed(2); return; }
+  const t0 = performance.now();
+  (function f(t) {
+    const p = Math.min(1, (t - t0) / 800);
+    el.textContent = (dari + (ke - dari) * (1 - Math.pow(1 - p, 3))).toFixed(2);
+    if (p < 1) requestAnimationFrame(f);
+  })(t0);
+}
+
+function isi(r, i, sorot) {
+  r.className = 'row' + (i.rank <= 3 ? ' top top' + i.rank : '');
+  r.querySelector('.rk').textContent = i.rank;
+  r.querySelector('.nm').textContent = i.nama;
+  if (i.rank <= sorot) r.querySelector('.nm').append(h('span', { className: 'lolos', textContent: tahap === 'final' ? 'Juara' : 'Lolos' }));
+  r.querySelector('.no').textContent = i.no ? 'Nomor ' + i.no : '';
+  r.querySelector('.bar i').style.width = Math.max(0, Math.min(100, i.nilai)) + '%';
+  hitungNaik(r.querySelector('.sk'), i.nilai);
+  pasangFoto(r, i.regId, i.nama);
+}
+
+async function ambilFoto(items, g) {
+  const ids = items.map(i => i.regId).filter(id => !foto[id] && !minta.has(id));
+  if (!ids.length) return;
+  ids.forEach(id => minta.add(id));
+  try {
+    const f = await call({ api: 'foto', tahap, ids: ids.join(',') });
+    ids.forEach(id => { if (f.foto && f.foto[id]) foto[id] = f.foto[id]; });
+  } catch (e) { /* diulang di putaran berikutnya */ }
+  ids.forEach(id => minta.delete(id));
+  if (g !== gen) return;
+  items.forEach(i => { if (cards[i.regId]) pasangFoto(cards[i.regId], i.regId, i.nama); });
+}
+
+async function tick(g) {
+  const d = await call({ api: 'papan', tahap });
+  if (!d.ok) throw new Error(d.error || 'gagal');
+  if (g !== gen) return;
+  const list = $('#list');
+  list.querySelectorAll('.empty').forEach(e => e.remove());
+
+  const awal = {};
+  Object.keys(cards).forEach(id => awal[id] = cards[id].getBoundingClientRect());
+  const ada = new Set(d.items.map(i => i.regId));
+  Object.keys(cards).forEach(id => { if (!ada.has(id)) { cards[id].remove(); delete cards[id]; } });
+
+  d.items.forEach(i => {
+    const r = cards[i.regId] || (cards[i.regId] = makeRow());
+    isi(r, i, d.sorot);
+    list.append(r);
+  });
+  if (!d.items.length) list.append(h('div', { className: 'empty', textContent: 'Menunggu nilai juri yang pertama masuk.' }));
+
+  d.items.forEach(i => {
+    const r = cards[i.regId], a = awal[i.regId];
+    if (!a) return;
+    const b = r.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+    if (dx || dy) r.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 800, easing: 'ease' });
+  });
+
+  $('#dot').className = 'dot';
+  $('#stat').textContent = d.total + ' peserta sudah dinilai lengkap, ' + d.menunggu + ' menunggu. Diperbarui ' +
+    new Date().toLocaleTimeString('id-ID');
+  ambilFoto(d.items, g);
+}
+
+async function loop(g) {
+  if (g !== gen) return;
+  let jeda = POLL_MS;
+  if (!document.hidden) {
+    try { await tick(g); gagal = 0; }
+    catch (e) {
+      gagal++; jeda = Math.min(60000, POLL_MS * Math.pow(2, gagal));
+      $('#dot').className = 'dot off';
+      $('#stat').textContent = 'Koneksi terputus, mencoba lagi otomatis.';
+    }
+  }
+  if (g === gen) timer = setTimeout(() => loop(g), jeda);
+}
+
+function mulai(t) {
+  tahap = t; gen++; gagal = 0; clearTimeout(timer);
+  Object.keys(cards).forEach(id => { cards[id].remove(); delete cards[id]; });
+  $('#list').replaceChildren();
+  const fin = t === 'final';
+  document.body.classList.toggle('final', fin);
+  $('#stage').textContent = fin ? 'Grand Final' : 'Audisi';
+  $('#sub').textContent = fin ? 'Papan skor langsung, perebutan juara' : 'Papan skor langsung, penyisihan peserta';
+  document.title = (fin ? 'Grand Final' : 'Audisi') + ' – Pangkep Dangdut Festival 2026';
+  loop(gen);
+}
+mulai(tahap);
+</script>
+</body>
+</html>
