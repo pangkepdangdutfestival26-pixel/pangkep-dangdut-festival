@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
 <title>Papan Skor – Pangkep Dangdut Festival 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Paytone+One&display=swap" rel="stylesheet">
@@ -135,7 +137,13 @@ const call = async o => (await fetch(API + '?' + new URLSearchParams(o))).json()
 })();
 
 /* Papan */
-const cards = {}, foto = {}, minta = new Set();
+const cards = {}, minta = new Set(), coba = {};
+// Cache di perangkat: foto dan papan terakhir tampil instan; gagal/penuh diabaikan.
+const ls = {
+  get(k, f) { try { const v = localStorage.getItem('pdf26_' + k); return v ? JSON.parse(v) : f; } catch (e) { return f; } },
+  set(k, v) { try { localStorage.setItem('pdf26_' + k, JSON.stringify(v)); } catch (e) { /* abaikan */ } }
+};
+const foto = ls.get('foto', {});
 let timer = null, gen = 0, gagal = 0;
 
 function makeRow() {
@@ -176,23 +184,26 @@ function isi(r, i, sorot) {
   pasangFoto(r, i.regId, i.nama);
 }
 
+// Foto diminta bertahap (8 per permintaan) agar cepat muncul dan tidak menahan server lama.
+// Foto yang belum ada dicoba lagi paling cepat 60 detik kemudian (bukan tiap polling).
 async function ambilFoto(items, g) {
-  const ids = items.map(i => i.regId).filter(id => !foto[id] && !minta.has(id));
-  if (!ids.length) return;
-  ids.forEach(id => minta.add(id));
-  try {
-    const f = await call({ api: 'foto', tahap, ids: ids.join(',') });
-    ids.forEach(id => { if (f.foto && f.foto[id]) foto[id] = f.foto[id]; });
-  } catch (e) { /* diulang di putaran berikutnya */ }
-  ids.forEach(id => minta.delete(id));
-  if (g !== gen) return;
-  items.forEach(i => { if (cards[i.regId]) pasangFoto(cards[i.regId], i.regId, i.nama); });
+  const now = Date.now();
+  const ids = items.map(i => i.regId).filter(id => !foto[id] && !minta.has(id) && now - (coba[id] || 0) > 60000);
+  for (let a = 0; a < ids.length; a += 8) {
+    const grup = ids.slice(a, a + 8);
+    grup.forEach(id => { minta.add(id); coba[id] = Date.now(); });
+    try {
+      const f = await call({ api: 'foto', tahap, ids: grup.join(',') });
+      grup.forEach(id => { if (f.foto && f.foto[id]) foto[id] = f.foto[id]; });
+      ls.set('foto', foto);
+    } catch (e) { /* diulang nanti */ }
+    grup.forEach(id => minta.delete(id));
+    if (g !== gen) return;
+    items.forEach(i => { if (cards[i.regId]) pasangFoto(cards[i.regId], i.regId, i.nama); });
+  }
 }
 
-async function tick(g) {
-  const d = await call({ api: 'papan', tahap });
-  if (!d.ok) throw new Error(d.error || 'gagal');
-  if (g !== gen) return;
+function tampil(d, g, lama) {
   const list = $('#list');
   list.querySelectorAll('.empty').forEach(e => e.remove());
 
@@ -216,11 +227,21 @@ async function tick(g) {
   });
 
   $('#dot').className = 'dot';
-  $('#stat').textContent = d.total + ' peserta sudah dinilai lengkap, ' + d.menunggu + ' menunggu. Diperbarui ' +
-    new Date().toLocaleTimeString('id-ID');
+  $('#stat').textContent = lama ? 'Menampilkan data tersimpan, memperbarui…' :
+    d.total + ' peserta sudah dinilai lengkap, ' + d.menunggu + ' menunggu. Diperbarui ' + new Date().toLocaleTimeString('id-ID');
+  if (!lama) ls.set('papan_' + tahap, d);
   ambilFoto(d.items, g);
 }
 
+async function tick(g) {
+  const d = await call({ api: 'papan', tahap });
+  if (!d.ok) throw new Error(d.error || 'gagal');
+  if (g !== gen) return;
+  tampil(d, g, false);
+}
+
+// Putaran berikutnya dijadwalkan SETELAH putaran ini selesai (tidak menumpuk), dilewati saat
+// tab tersembunyi, dan melambat otomatis (maks. 60 detik) bila jaringan bermasalah.
 async function loop(g) {
   if (g !== gen) return;
   let jeda = POLL_MS;
@@ -235,6 +256,11 @@ async function loop(g) {
   if (g === gen) timer = setTimeout(() => loop(g), jeda);
 }
 
+// Saat tab/layar kembali aktif, langsung segarkan tanpa menunggu jeda berikutnya.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) { gen++; clearTimeout(timer); loop(gen); }
+});
+
 function mulai(t) {
   tahap = t; gen++; gagal = 0; clearTimeout(timer);
   Object.keys(cards).forEach(id => { cards[id].remove(); delete cards[id]; });
@@ -244,6 +270,8 @@ function mulai(t) {
   $('#stage').textContent = fin ? 'Grand Final' : 'Audisi';
   $('#sub').textContent = fin ? 'Papan skor langsung, perebutan juara' : 'Papan skor langsung, penyisihan peserta';
   document.title = (fin ? 'Grand Final' : 'Audisi') + ' – Pangkep Dangdut Festival 2026';
+  const simpan = ls.get('papan_' + t, null);
+  if (simpan && simpan.items) tampil(simpan, gen, true); // instan dari perangkat, lalu diperbarui server
   loop(gen);
 }
 mulai(tahap);
