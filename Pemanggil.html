@@ -70,7 +70,6 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid #edf1f3}
 </main>
 
 <script>
-// GANTI dengan URL Web App (/exec) Google Apps Script Anda
 const API_URL = 'https://script.google.com/macros/s/AKfycbxekkFcJUZUPXv-54m7MYX-AZNJMqKquB42J8ZrDURppxmlLcWF9ekt30DddbxE0upC/exec';
 
 let items = [];
@@ -102,7 +101,13 @@ async function loadUrutan() {
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ fn: 'apiUrutanTampil_', args: [{ tahap: $('tahap').value }] })
     });
-    const json = await res.json();
+    const rawText = await res.text();
+    let json;
+    try {
+      json = JSON.parse(rawText);
+    } catch (_) {
+      throw new Error('Respons bukan JSON (kemungkinan akses Web App belum "Anyone" atau deployment belum diperbarui ke versi baru).');
+    }
     if (!json.ok) throw new Error(json.error || 'Gagal memuat data.');
     const payload = json.data || {};
     items = Array.isArray(payload.items) ? payload.items : [];
