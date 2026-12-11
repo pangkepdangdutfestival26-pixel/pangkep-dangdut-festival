@@ -74,12 +74,41 @@ const $ = s => document.querySelector(s);
 const h = (t, a = {}, ...k) => { const e = document.createElement(t); Object.assign(e, a); k.forEach(x => e.append(x)); return e; };
 const call = async o => (await fetch(API + '?' + new URLSearchParams(o))).json();
 const msg = (id, t, err) => { const m = $(id); m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); };
-let timer;
+
+// Polling papan skor: berantai (tunggu panggilan sebelumnya selesai, baru jadwalkan
+// yang berikutnya) alih-alih setInterval tetap, dan berhenti saat tab tidak aktif,
+// supaya banyak layar yang terbuka bersamaan tidak saling menumpuk permintaan ke server.
+const PAPAN_INTERVAL_MS = 8000;
+let papanTimer = null, papanTahapAktif = null;
+
+function stopPapan() {
+  clearTimeout(papanTimer);
+  papanTimer = null;
+  papanTahapAktif = null;
+}
+
+function jadwalkanPapan(tahap) {
+  clearTimeout(papanTimer);
+  if (document.hidden || papanTahapAktif !== tahap) return;
+  papanTimer = setTimeout(async () => {
+    await tickPapan(tahap);
+    jadwalkanPapan(tahap);
+  }, PAPAN_INTERVAL_MS);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!papanTahapAktif) return;
+  clearTimeout(papanTimer);
+  if (!document.hidden) {
+    // layar kembali terlihat: segarkan langsung, lalu lanjutkan jadwal
+    tickPapan(papanTahapAktif).then(() => jadwalkanPapan(papanTahapAktif));
+  }
+});
 
 function route() {
   const r = location.hash.slice(1) || 'juri';
   ['juri', 'papan', 'panitia'].forEach(v => $('#' + v).hidden = !r.startsWith(v));
-  clearInterval(timer);
+  stopPapan();
   if (r.startsWith('papan')) startPapan(r === 'papan-final' ? 'final' : 'audisi');
 }
 addEventListener('hashchange', route);
@@ -224,8 +253,8 @@ async function tickPapan(tahap) {
 function startPapan(tahap) {
   Object.keys(cards).forEach(id => { cards[id].remove(); delete cards[id]; });
   $('#pJudul').textContent = 'Pangkep Dangdut Festival 2026 · ' + (tahap === 'final' ? 'Grand Final' : 'Audisi');
-  tickPapan(tahap);
-  timer = setInterval(() => tickPapan(tahap), 4000);
+  papanTahapAktif = tahap;
+  tickPapan(tahap).then(() => jadwalkanPapan(tahap));
 }
 
 /* ---------- REKAP PANITIA ---------- */
