@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
 <title>Pangkep Dangdut Festival 2026 – Penilaian</title>
 <style>
 :root{--bg:#120b1f;--card:#1f1533;--tx:#f5efff;--mut:#a89bc4;--gold:#ffc83d;--acc:#ff4f8b}
@@ -12,10 +13,12 @@ main{max-width:640px;margin:auto;padding:16px}
 h1{font-size:20px;margin:8px 0}
 input,select,button{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid #3b2d5a;background:#2a1d45;color:var(--tx);margin:6px 0}
 button{background:var(--acc);border:0;font-weight:700}
+button:disabled{opacity:.5}
+button.sec{background:#3b2d5a}
 label{display:block;margin-top:10px;color:var(--mut);font-size:14px}
 .msg{min-height:22px;margin:8px 0;color:var(--gold)}.msg.err{color:#ff8a8a}
 .total{font-size:28px;font-weight:800;text-align:center;margin:12px 0;color:var(--gold)}
-nav{display:flex;gap:8px;font-size:13px;margin-bottom:8px}nav a{color:var(--mut)}
+nav{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-bottom:8px}nav a{color:var(--mut)}
 #papan main{max-width:none}
 #papan header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:14px}
@@ -32,7 +35,7 @@ tr.sorot td{color:var(--gold)}
 <body>
 
 <section id="juri"><main>
-  <nav><a href="#juri">Juri</a><a href="#papan">Papan</a><a href="#panitia">Panitia</a></nav>
+  <nav><a href="#juri">Juri</a><a href="#papan">Papan Audisi</a><a href="#papan-final">Papan Final</a><a href="#panitia">Panitia</a></nav>
   <h1>Penilaian Juri</h1>
   <div id="jLoginBox">
     <label>Nama juri</label><input id="jNama" autocomplete="off">
@@ -41,12 +44,14 @@ tr.sorot td{color:var(--gold)}
   </div>
   <div id="jForm" hidden>
     <div id="jInfo" style="color:var(--mut)"></div>
-    <label>Peserta</label><select id="jPeserta"></select>
+    <div id="jProg" style="color:var(--mut);font-size:14px"></div>
+    <label>Peserta (urut sesuai jadwal tampil)</label><select id="jPeserta"></select>
+    <button id="jMuat" class="sec">Muat ulang daftar peserta</button>
     <img id="jFoto" alt="" style="display:none;width:140px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;margin:8px 0">
     <div id="jKrit"></div>
     <div class="total" id="jTotal">–</div>
     <button id="jKirim">Kirim Nilai</button>
-    <button id="jKeluar" style="background:#3b2d5a">Keluar</button>
+    <button id="jKeluar" class="sec">Keluar</button>
   </div>
   <div class="msg" id="jMsg"></div>
 </main></section>
@@ -57,7 +62,7 @@ tr.sorot td{color:var(--gold)}
 </main></section>
 
 <section id="panitia" hidden><main>
-  <nav><a href="#juri">Juri</a><a href="#papan">Papan</a><a href="#panitia">Panitia</a></nav>
+  <nav><a href="#juri">Juri</a><a href="#papan">Papan Audisi</a><a href="#papan-final">Papan Final</a><a href="#panitia">Panitia</a></nav>
   <h1>Rekap Panitia</h1>
   <input id="pPin" type="password" placeholder="PIN panitia" inputmode="numeric">
   <select id="pTahap"><option value="audisi">Audisi</option><option value="final">Grand Final</option></select>
@@ -67,48 +72,21 @@ tr.sorot td{color:var(--gold)}
 </main></section>
 
 <script>
-// GANTI dengan URL web app Apps Script (akhiran /exec)
+// URL web app Apps Script (akhiran /exec)
 const API = 'https://script.google.com/macros/s/AKfycbxekkFcJUZUPXv-54m7MYX-AZNJMqKquB42J8ZrDURppxmlLcWF9ekt30DddbxE0upC/exec';
+const POLL_MS = 10000; // jeda polling papan skor (hemat kuota Apps Script)
 
 const $ = s => document.querySelector(s);
 const h = (t, a = {}, ...k) => { const e = document.createElement(t); Object.assign(e, a); k.forEach(x => e.append(x)); return e; };
 const call = async o => (await fetch(API + '?' + new URLSearchParams(o))).json();
 const msg = (id, t, err) => { const m = $(id); m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); };
-
-// Polling papan skor: berantai (tunggu panggilan sebelumnya selesai, baru jadwalkan
-// yang berikutnya) alih-alih setInterval tetap, dan berhenti saat tab tidak aktif,
-// supaya banyak layar yang terbuka bersamaan tidak saling menumpuk permintaan ke server.
-const PAPAN_INTERVAL_MS = 8000;
-let papanTimer = null, papanTahapAktif = null;
-
-function stopPapan() {
-  clearTimeout(papanTimer);
-  papanTimer = null;
-  papanTahapAktif = null;
-}
-
-function jadwalkanPapan(tahap) {
-  clearTimeout(papanTimer);
-  if (document.hidden || papanTahapAktif !== tahap) return;
-  papanTimer = setTimeout(async () => {
-    await tickPapan(tahap);
-    jadwalkanPapan(tahap);
-  }, PAPAN_INTERVAL_MS);
-}
-
-document.addEventListener('visibilitychange', () => {
-  if (!papanTahapAktif) return;
-  clearTimeout(papanTimer);
-  if (!document.hidden) {
-    // layar kembali terlihat: segarkan langsung, lalu lanjutkan jadwal
-    tickPapan(papanTahapAktif).then(() => jadwalkanPapan(papanTahapAktif));
-  }
-});
+let timer = null, gen = 0, gagal = 0;
 
 function route() {
   const r = location.hash.slice(1) || 'juri';
   ['juri', 'papan', 'panitia'].forEach(v => $('#' + v).hidden = !r.startsWith(v));
-  stopPapan();
+  gen++;
+  clearTimeout(timer);
   if (r.startsWith('papan')) startPapan(r === 'papan-final' ? 'final' : 'audisi');
 }
 addEventListener('hashchange', route);
@@ -123,7 +101,6 @@ $('#jLogin').onclick = async () => {
     if (!d.ok) throw new Error(d.error);
     J = { ...d, nama, pin };
     showJuri();
-    msg('#jMsg', '');
   } catch (e) { msg('#jMsg', e.message, 1); }
 };
 
@@ -131,31 +108,37 @@ const fotoJuri = {};
 async function tampilFoto() {
   const im = $('#jFoto'), id = $('#jPeserta').value;
   im.style.display = 'none';
-  if (!id) return;
-  if (!(id in fotoJuri)) {
-    try { const d = await call({ api: 'foto', ids: id }); fotoJuri[id] = (d.foto && d.foto[id]) || ''; }
-    catch (e) { return; }
+  if (!id || !J) return;
+  if (!fotoJuri[id]) {
+    try {
+      const d = await call({ api: 'foto', juri: J.nama, pin: J.pin, ids: id });
+      if (d.foto && d.foto[id]) fotoJuri[id] = d.foto[id]; // kegagalan tidak disimpan
+    } catch (e) { return; }
   }
-  if ($('#jPeserta').value === id && fotoJuri[id]) { im.src = fotoJuri[id]; im.style.display = 'block'; }
+  if (J && $('#jPeserta').value === id && fotoJuri[id]) { im.src = fotoJuri[id]; im.style.display = 'block'; }
 }
 $('#jPeserta').onchange = tampilFoto;
 
-function fillPeserta(keep) {
+// Pilihan otomatis pindah ke peserta berikutnya yang belum Anda nilai.
+function fillPeserta() {
   const sel = $('#jPeserta');
   sel.textContent = '';
   J.peserta.forEach(p => sel.append(h('option', {
     value: p.regId,
-    textContent: (p.sudah ? '✓ ' : '') + (p.no ? 'No. ' + p.no + ' – ' : '') + p.nama
+    textContent: (p.sudah ? '✓ ' : '') + 'Tampil ' + (p.urut || '–') + ' · ' + (p.no ? 'No. ' + p.no + ' · ' : '') + p.nama
   })));
-  if (keep) sel.value = keep;
+  const next = J.peserta.find(p => !p.sudah);
+  if (next) sel.value = next.regId;
+  const sudah = J.peserta.filter(p => p.sudah).length;
+  $('#jProg').textContent = J.peserta.length ? sudah + ' dari ' + J.peserta.length + ' peserta sudah Anda nilai.' : '';
+  $('#jKirim').disabled = !J.peserta.length;
   tampilFoto();
 }
 
 function showJuri() {
   $('#jLoginBox').hidden = true;
   $('#jForm').hidden = false;
-  $('#jInfo').textContent = (J.tahap === 'final' ? 'Grand Final' : 'Audisi') + (J.ruangan ? ' · Ruangan ' + J.ruangan : '') + ' · ' + J.juri;
-  fillPeserta();
+  $('#jInfo').textContent = (J.tahap === 'final' ? 'Grand Final' : 'Audisi') + (J.room ? ' · Room ' + J.room : '') + ' · ' + J.juri;
   const box = $('#jKrit');
   box.textContent = '';
   J.kriteria.forEach((k, i) => {
@@ -163,8 +146,23 @@ function showJuri() {
     inp.oninput = hitung;
     box.append(h('label', { textContent: k.nama + ' (' + k.bobot + '%)' }), inp);
   });
+  fillPeserta();
   hitung();
+  msg('#jMsg', J.peserta.length ? '' : (J.tahap === 'audisi'
+    ? 'Belum ada peserta di Room ' + J.room + '. Panitia perlu membagi Room dulu, lalu klik "Muat ulang daftar peserta".'
+    : 'Belum ada finalis. Klik "Muat ulang daftar peserta" setelah audisi selesai.'), !J.peserta.length);
 }
+
+$('#jMuat').onclick = async () => {
+  msg('#jMsg', 'Memuat ulang…');
+  try {
+    const d = await call({ api: 'login', juri: J.nama, pin: J.pin });
+    if (!d.ok) throw new Error(d.error);
+    J = { ...d, nama: J.nama, pin: J.pin };
+    fillPeserta();
+    msg('#jMsg', 'Daftar peserta diperbarui.');
+  } catch (e) { msg('#jMsg', e.message, 1); }
+};
 
 function nilaiForm() { return J.kriteria.map((k, i) => $('#k' + i).value); }
 
@@ -176,19 +174,21 @@ function hitung() {
 
 $('#jKirim').onclick = async () => {
   const v = nilaiForm(), sel = $('#jPeserta');
-  if (v.some(x => x === '' || x < 1 || x > 100 || x % 1)) return msg('#jMsg', 'Isi semua nilai dengan angka bulat 1–100.', 1);
   const p = J.peserta.find(x => x.regId === sel.value);
+  if (!p) return msg('#jMsg', 'Pilih peserta terlebih dahulu.', 1);
+  if (v.some(x => x === '' || x < 1 || x > 100 || x % 1)) return msg('#jMsg', 'Isi semua nilai dengan angka bulat 1–100.', 1);
   if (!confirm('Kirim nilai ' + $('#jTotal').textContent + ' untuk ' + p.nama + '?\nNilai tidak bisa diubah setelah dikirim.')) return;
   msg('#jMsg', 'Mengirim…');
+  $('#jKirim').disabled = true;
   try {
     const d = await call({ api: 'submit', juri: J.nama, pin: J.pin, regId: p.regId, n: v.join(',') });
     if (!d.ok) throw new Error(d.error);
     p.sudah = true;
-    fillPeserta(p.regId);
+    fillPeserta();
     J.kriteria.forEach((k, i) => $('#k' + i).value = '');
     hitung();
     msg('#jMsg', 'Terkirim: ' + d.nilai.toFixed(2) + ' untuk ' + p.nama);
-  } catch (e) { msg('#jMsg', e.message, 1); }
+  } catch (e) { msg('#jMsg', e.message, 1); $('#jKirim').disabled = false; }
 };
 
 $('#jKeluar').onclick = () => {
@@ -200,14 +200,21 @@ $('#jKeluar').onclick = () => {
   msg('#jMsg', 'Anda sudah keluar.');
 };
 
-/* ---------- PAPAN SKOR (foto bergeser otomatis) ---------- */
-const cards = {}, fotoCache = {};
+/* ---------- PAPAN SKOR ---------- */
+const cards = {}, fotoCache = {}, fotoMinta = new Set();
 
-function makeCard(i) {
+function makeCard() {
   const c = h('div', { className: 'card' });
   c.append(h('div', { className: 'rk' }), h('div', { className: 'ph' }), h('div', { className: 'in' },
     h('div', { className: 'no' }), h('div', { className: 'nm' }), h('div', { className: 'sk' })));
   return c;
+}
+
+function pasangFoto(c, id, nama) {
+  const old = c.querySelector('.ph');
+  if (old.tagName === 'IMG') return;
+  if (fotoCache[id]) old.replaceWith(h('img', { className: 'ph', src: fotoCache[id] }));
+  else old.textContent = (nama || '?').trim().charAt(0).toUpperCase();
 }
 
 function isiCard(c, i, sorot) {
@@ -216,45 +223,64 @@ function isiCard(c, i, sorot) {
   c.querySelector('.no').textContent = i.no ? 'No. ' + i.no : '';
   c.querySelector('.nm').textContent = i.nama;
   c.querySelector('.sk').textContent = i.nilai.toFixed(2);
-  const f = fotoCache[i.regId], old = c.querySelector('.ph');
-  if (f && old.tagName !== 'IMG') { const im = h('img', { className: 'ph', src: f }); old.replaceWith(im); }
-  else if (!f && old.tagName !== 'IMG') old.textContent = (i.nama || '?').trim().charAt(0).toUpperCase();
+  pasangFoto(c, i.regId, i.nama);
 }
 
-async function tickPapan(tahap) {
+// Foto dimuat menyusul (tidak menahan tampilan papan); gagal = dicoba lagi di putaran berikutnya.
+async function ambilFoto(tahap, items, g) {
+  const ids = items.map(i => i.regId).filter(id => !fotoCache[id] && !fotoMinta.has(id));
+  if (!ids.length) return;
+  ids.forEach(id => fotoMinta.add(id));
   try {
-    const d = await call({ api: 'papan', tahap });
-    if (!d.ok) return;
-    const need = d.items.filter(i => !(i.regId in fotoCache)).map(i => i.regId);
-    if (need.length) {
-      const f = await call({ api: 'foto', ids: need.join(',') });
-      need.forEach(id => fotoCache[id] = (f.foto && f.foto[id]) || '');
-    }
-    const first = {};
-    Object.keys(cards).forEach(id => first[id] = cards[id].getBoundingClientRect());
-    const ada = new Set(d.items.map(i => i.regId));
-    Object.keys(cards).forEach(id => { if (!ada.has(id)) { cards[id].remove(); delete cards[id]; } });
-    const grid = $('#grid');
-    d.items.forEach(i => {
-      const c = cards[i.regId] || (cards[i.regId] = makeCard(i));
-      isiCard(c, i, d.sorot);
-      grid.append(c); // urutan DOM mengikuti peringkat
-    });
-    d.items.forEach(i => {
-      const c = cards[i.regId], f = first[i.regId];
-      if (!f) return;
-      const l = c.getBoundingClientRect(), dx = f.left - l.left, dy = f.top - l.top;
-      if (dx || dy) c.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 700, easing: 'ease' });
-    });
-    $('#pStatus').textContent = d.total + ' peserta sudah dinilai lengkap · ' + d.menunggu + ' menunggu';
-  } catch (e) { /* jaringan putus: coba lagi di putaran berikutnya */ }
+    const f = await call({ api: 'foto', tahap, ids: ids.join(',') });
+    ids.forEach(id => { if (f.foto && f.foto[id]) fotoCache[id] = f.foto[id]; });
+  } catch (e) { /* coba lagi nanti */ }
+  ids.forEach(id => fotoMinta.delete(id));
+  if (g !== gen) return;
+  items.forEach(i => { if (cards[i.regId]) pasangFoto(cards[i.regId], i.regId, i.nama); });
+}
+
+async function tickPapan(tahap, g) {
+  const d = await call({ api: 'papan', tahap });
+  if (!d.ok) throw new Error(d.error || 'gagal');
+  if (g !== gen) return;
+  const first = {};
+  Object.keys(cards).forEach(id => first[id] = cards[id].getBoundingClientRect());
+  const ada = new Set(d.items.map(i => i.regId));
+  Object.keys(cards).forEach(id => { if (!ada.has(id)) { cards[id].remove(); delete cards[id]; } });
+  const grid = $('#grid');
+  d.items.forEach(i => {
+    const c = cards[i.regId] || (cards[i.regId] = makeCard());
+    isiCard(c, i, d.sorot);
+    grid.append(c); // urutan DOM mengikuti peringkat
+  });
+  d.items.forEach(i => {
+    const c = cards[i.regId], f = first[i.regId];
+    if (!f) return;
+    const l = c.getBoundingClientRect(), dx = f.left - l.left, dy = f.top - l.top;
+    if (dx || dy) c.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 700, easing: 'ease' });
+  });
+  $('#pStatus').textContent = d.total + ' peserta sudah dinilai lengkap · ' + d.menunggu + ' menunggu';
+  ambilFoto(tahap, d.items, g);
+}
+
+// Putaran berikutnya dijadwalkan SETELAH putaran ini selesai (tidak menumpuk),
+// berhenti saat tab tersembunyi, dan melambat otomatis bila jaringan bermasalah.
+async function loopPapan(tahap, g) {
+  if (g !== gen) return;
+  let jeda = POLL_MS;
+  if (!document.hidden) {
+    try { await tickPapan(tahap, g); gagal = 0; }
+    catch (e) { gagal++; jeda = Math.min(60000, POLL_MS * Math.pow(2, gagal)); }
+  }
+  if (g === gen) timer = setTimeout(() => loopPapan(tahap, g), jeda);
 }
 
 function startPapan(tahap) {
   Object.keys(cards).forEach(id => { cards[id].remove(); delete cards[id]; });
+  gagal = 0;
   $('#pJudul').textContent = 'Pangkep Dangdut Festival 2026 · ' + (tahap === 'final' ? 'Grand Final' : 'Audisi');
-  papanTahapAktif = tahap;
-  tickPapan(tahap).then(() => jadwalkanPapan(tahap));
+  loopPapan(tahap, gen);
 }
 
 /* ---------- REKAP PANITIA ---------- */
@@ -265,10 +291,10 @@ $('#pGo').onclick = async () => {
     if (!d.ok) throw new Error(d.error);
     const t = $('#pTabel');
     t.textContent = '';
-    t.append(h('tr', {}, ...['#', 'No', 'Nama', 'Nilai', 'Nilai per juri'].map(x => h('th', { textContent: x }))));
+    t.append(h('tr', {}, ...['#', 'No', 'Room', 'Nama', 'Nilai', 'Nilai per juri'].map(x => h('th', { textContent: x }))));
     d.items.forEach(i => {
       const tr = h('tr', { className: i.rank <= d.sorot ? 'sorot' : '' });
-      [i.rank, i.no, i.nama, i.nilai.toFixed(2), i.juri.map(j => j[0] + ': ' + j[1].toFixed(2)).join(' · ')]
+      [i.rank, i.no, i.room || '-', i.nama, i.nilai.toFixed(2), i.juri.map(j => j[0] + ': ' + j[1].toFixed(2)).join(' · ')]
         .forEach(x => tr.append(h('td', { textContent: x })));
       t.append(tr);
     });
