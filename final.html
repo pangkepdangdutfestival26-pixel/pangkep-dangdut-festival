@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Form Penilaian Dewan Juri — Grand Final | Pangkep Dangdut Festival 2026</title>
+<style>
+:root{--navy:#14284b;--navy-2:#1f3d70;--gold:#c9971a;--gold-soft:#fff9e6;--bg:#f1f5f9;--card:#fff;--text:#0f172a;--muted:#64748b;--border:#cbd5e1;--ok:#0f766e;--ok-bg:#f0fdfa;--err:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+[hidden]{display:none!important}
+.topbar{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;padding:16px 24px;border-bottom:4px solid var(--gold);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.topbar h1{margin:0;font-size:1.2rem}.topbar p{margin:3px 0 0;font-size:.85rem;color:#fde68a;font-weight:500}
+.juri-bar{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);padding:8px 12px;border-radius:8px;font-size:.85rem}
+.btn-sm{border:1px solid var(--border);background:#f8fafc;color:var(--navy);padding:5px 10px;border-radius:6px;font-size:.78rem;font-weight:600;cursor:pointer}
+.btn-primary{background:var(--navy);color:#fff;border:0;padding:10px 18px;border-radius:8px;font-weight:700;font-size:.9rem;cursor:pointer}
+.btn-primary:disabled{background:#94a3b8;cursor:not-allowed}
+.btn-secondary{background:#fff;color:var(--navy);border:1.5px solid var(--navy);padding:9px 14px;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer}
+/* login */
+.login{max-width:380px;margin:60px auto;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;box-shadow:0 2px 10px rgba(15,23,42,.06)}
+.login h2{margin:0 0 4px;color:var(--navy);font-size:1.1rem}.login p{margin:0 0 14px;color:var(--muted);font-size:.85rem}
+.login label{display:block;font-size:.8rem;font-weight:700;color:var(--navy);margin:10px 0 4px}
+.login input{width:100%;padding:10px;border:1.5px solid #94a3b8;border-radius:8px;font-size:1rem}
+.login .btn-primary{width:100%;margin-top:16px}
+.msg{min-height:20px;margin-top:10px;font-size:.85rem;color:var(--ok);font-weight:600}.msg.err{color:var(--err)}
+/* layout */
+.container{max-width:1280px;margin:20px auto;padding:0 16px 40px;display:grid;grid-template-columns:310px 1fr;gap:20px}
+@media(max-width:960px){.container{grid-template-columns:1fr}}
+.sidebar{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;align-self:start}
+.sidebar h2{margin:0 0 10px;font-size:.95rem;color:var(--navy);padding-bottom:8px;border-bottom:1px solid var(--border)}
+.list{display:flex;flex-direction:column;gap:7px}
+.item{border:1px solid var(--border);border-radius:8px;padding:9px 11px;cursor:pointer;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.item:hover{border-color:var(--navy-2);background:#f8fafc}
+.item.active{border-color:var(--navy);background:var(--gold-soft);box-shadow:inset 3px 0 0 var(--gold)}
+.item b{font-size:.86rem}.item small{display:block;font-size:.74rem;color:var(--muted)}
+.pill{font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.pill.done{background:var(--ok-bg);color:var(--ok);border:1px solid #99f6e4}.pill.todo{background:#f1f5f9;color:#475569;border:1px solid #cbd5e1}
+.main{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px}
+.profile{display:grid;grid-template-columns:165px 1fr;gap:18px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:18px}
+@media(max-width:640px){.profile{grid-template-columns:1fr}}
+.photo{width:150px;height:185px;border:2px dashed #94a3b8;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--muted);font-size:.75rem;text-align:center;margin:auto}
+.photo img{width:100%;height:100%;object-fit:cover}
+.bio-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:2px solid var(--border);padding-bottom:8px;margin-bottom:10px}
+.bio-top h2{margin:0;font-size:1.2rem;color:var(--navy)}
+.badge{background:var(--gold-soft);color:#92400e;border:1px solid #f59e0b;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px}
+.meta{font-size:.82rem;color:var(--muted);margin-bottom:12px}
+.songs{display:grid;grid-template-columns:repeat(2,minmax(200px,1fr));gap:10px}
+@media(max-width:640px){.songs{grid-template-columns:1fr}}
+.song{background:#fff;border:1px solid #cbd5e1;border-left:4px solid var(--gold);border-radius:8px;padding:9px 12px}
+.song .l{font-size:.72rem;font-weight:700;text-transform:uppercase;color:#92400e}.song .t{font-size:.92rem;font-weight:700;color:var(--navy);margin:2px 0}.song .m{font-size:.78rem;color:var(--muted)}
+.tabs{display:flex;gap:10px;margin-bottom:14px}
+.tab{flex:1;padding:10px 14px;border-radius:8px;border:1.5px solid var(--border);background:#f8fafc;color:var(--text);font-weight:700;font-size:.86rem;cursor:pointer;text-align:left}
+.tab small{display:block;font-weight:500;font-size:.75rem;color:var(--muted)}
+.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}.tab.active small{color:#fde68a}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th{background:var(--navy);color:#fff;padding:10px;text-align:left;font-size:.8rem}
+th.n,td.n{text-align:center}
+td{padding:9px 10px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
+tr:nth-child(even) td{background:#f8fafc}
+.desc{display:block;font-size:.75rem;color:var(--muted);margin-top:2px}
+.skor{width:74px;padding:6px 8px;text-align:center;font-weight:700;font-size:.9rem;border:1.5px solid #94a3b8;border-radius:6px}
+.skor:disabled{background:#e2e8f0;color:#475569}
+.w{font-weight:700;color:var(--navy)}
+.sum{margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:720px){.sum{grid-template-columns:1fr}}
+.box{border:1px solid var(--border);border-radius:9px;padding:11px 14px;background:#f8fafc}
+.box.hi{background:var(--gold-soft);border-color:#eab308}
+.box .k{font-size:.75rem;color:var(--muted);font-weight:600}.box .v{font-size:1.25rem;font-weight:800;color:var(--navy);margin-top:2px}
+.notes{margin-top:14px}.notes label{display:block;font-size:.82rem;font-weight:700;color:var(--navy);margin-bottom:5px}
+.notes textarea{width:100%;min-height:64px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);font-family:inherit;font-size:.84rem}
+.actions{margin-top:16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.foot{margin-top:18px;padding-top:12px;border-top:1px dashed var(--border);font-size:.75rem;color:var(--muted)}
+@media print{.topbar,.sidebar,.tabs,.actions,.msg{display:none!important}body{background:#fff}.container{display:block;margin:0;padding:0;max-width:100%}.main{border:0;padding:0}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div>
+    <h1>FORM PENILAIAN DEWAN JURI — GRAND FINAL (10 BESAR)</h1>
+    <p>Pangkep Dangdut Festival 2026 • Sabtu, 19 Desember 2026 • 5 Juri • 2 Lagu / Finalis</p>
+  </div>
+  <div class="juri-bar" id="juriBar" hidden>
+    <span>Juri: <b id="juriNama"></b></span>
+    <button class="btn-sm" id="btnKeluar">Keluar</button>
+  </div>
+</header>
+
+<!-- LOGIN -->
+<section class="login" id="loginBox">
+  <h2>Masuk Dewan Juri</h2>
+  <p>Gunakan nama juri dan PIN yang diberikan panitia.</p>
+  <label for="inNama">Nama juri</label>
+  <input id="inNama" autocomplete="off">
+  <label for="inPin">PIN</label>
+  <input id="inPin" type="password" inputmode="numeric" autocomplete="off">
+  <button class="btn-primary" id="btnMasuk">Masuk</button>
+  <div class="msg" id="loginMsg"></div>
+</section>
+
+<!-- FORM -->
+<div class="container" id="app" hidden>
+  <aside class="sidebar">
+    <h2>Daftar 10 Finalis</h2>
+    <div class="list" id="list"></div>
+  </aside>
+
+  <main class="main">
+    <section class="profile">
+      <div class="photo" id="photo">Memuat foto…</div>
+      <div>
+        <div class="bio-top"><h2 id="bNama">-</h2><span class="badge" id="bBadge"></span></div>
+        <div class="meta" id="bMeta"></div>
+        <div class="songs">
+          <div class="song"><div class="l">Lagu 1 • Slow Beat</div><div class="t" id="s1t">-</div><div class="m">Nada &amp; Tempo: <b id="s1m">-</b></div></div>
+          <div class="song"><div class="l">Lagu 2 • Up Beat</div><div class="t" id="s2t">-</div><div class="m">Nada &amp; Tempo: <b id="s2m">-</b></div></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab active" id="tab1">Penilaian Lagu 1 (Slow Beat)<small id="tab1s">-</small></button>
+      <button class="tab" id="tab2">Penilaian Lagu 2 (Up Beat)<small id="tab2s">-</small></button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th class="n" style="width:46px">No</th><th>Kriteria &amp; Pegangan Penilaian Grand Final</th>
+          <th class="n" style="width:75px">Bobot</th><th class="n" style="width:105px">Skor (1–100)</th><th class="n" style="width:115px">Nilai Terbobot</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <div class="sum">
+      <div class="box"><div class="k">Total Nilai Lagu 1 (Slow Beat)</div><div class="v" id="t1">0.00</div></div>
+      <div class="box"><div class="k">Total Nilai Lagu 2 (Up Beat)</div><div class="v" id="t2">0.00</div></div>
+      <div class="box hi"><div class="k">Nilai Akhir Juri [ (Lagu 1 + Lagu 2) ÷ 2 ]</div><div class="v" id="tAkhir">0.00</div></div>
+    </div>
+
+    <div class="notes">
+      <label for="catatan">Catatan / Evaluasi Dewan Juri (maks. 300 karakter)</label>
+      <textarea id="catatan" maxlength="300" placeholder="Catatan cengkok, teknik vokal, penghayatan, penguasaan panggung, atau harmonisasi musik..."></textarea>
+    </div>
+
+    <div class="actions">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-primary" id="btnKirim">Kirim Nilai Finalis Ini</button>
+        <button class="btn-secondary" onclick="window.print()">Cetak / Simpan PDF</button>
+      </div>
+      <div class="msg" id="msg"></div>
+    </div>
+
+    <div class="foot">
+      <b>Skala Nilai (1–100):</b> 90–100 Istimewa • 80–89 Sangat Baik • 70–79 Baik • 60–69 Cukup • 50–59 Kurang • 1–49 Sangat Kurang.
+      Nilai yang sudah terkirim tidak dapat diubah; koreksi hanya melalui panitia. Nilai akhir Grand Final = rata-rata kelima juri.
+    </div>
+  </main>
+</div>
+
+<script>
+// URL web app Apps Script (akhiran /exec)
+const API = 'https://script.google.com/macros/s/AKfycbxekkFcJUZUPXv-54m7MYX-AZNJMqKquB42J8ZrDURppxmlLcWF9ekt30DddbxE0upC/exec';
+
+// pegangan penilaian (urutan sama dengan 7 kriteria di server)
+const DESC = [
+  'Intonasi, kejernihan suara, kontrol vokal, dan pernapasan.',
+  'Akurasi nada dasar, kestabilan tempo, dan ketepatan ketukan.',
+  'Cengkok khas dangdut, kreatif, serta sesuai karakter lagu.',
+  'Penjiwaan lirik dan kesesuaian emosi lagu slow & up beat.',
+  'Interaksi dengan penonton dan kemampuan membangun suasana.',
+  'Gestur, ekspresi wajah, kepercayaan diri, dan keserasian kostum.',
+  'Ketepatan masuk, mengikuti intro, interlude, dan ending.'
+];
+
+const $ = s => document.querySelector(s);
+const h = (t, a = {}, ...k) => { const e = document.createElement(t); Object.assign(e, a); k.forEach(x => e.append(x)); return e; };
+const call = async o => (await fetch(API + '?' + new URLSearchParams(o))).json();
+const setMsg = (sel, t, err) => { const m = $(sel); m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); };
+
+let J = null, sel = 0, song = 1;
+let draft = {};          // regId -> {l1:[], l2:[], catatan}
+const fotoC = {}, fotoMinta = {};
+
+function bucket(p) {
+  if (!draft[p.regId]) draft[p.regId] = { l1: Array(J.kriteria.length).fill(''), l2: Array(J.kriteria.length).fill(''), catatan: '' };
+  return draft[p.regId];
+}
+
+/* ---------- login ---------- */
+async function masuk() {
+  setMsg('#loginMsg', 'Masuk…');
+  try {
+    const nama = $('#inNama').value.trim(), pin = $('#inPin').value.trim();
+    const d = await call({ api: 'login', juri: nama, pin });
+    if (!d.ok) throw new Error(d.error);
+    if (d.tahap !== 'final') throw new Error('Akun ini bukan juri Grand Final. Gunakan halaman penilaian audisi.');
+    J = { ...d, nama, pin };
+    draft = {}; sel = 0; song = 1;
+    $('#loginBox').hidden = true;
+    $('#app').hidden = false;
+    $('#juriBar').hidden = false;
+    $('#juriNama').textContent = d.juri;
+    $('#inPin').value = '';
+    renderAll();
+  } catch (e) { setMsg('#loginMsg', e.message, 1); }
+}
+$('#btnMasuk').onclick = masuk;
+$('#inPin').addEventListener('keydown', e => { if (e.key === 'Enter') masuk(); });
+
+$('#btnKeluar').onclick = () => {
+  J = null; draft = {};
+  Object.keys(fotoC).forEach(k => delete fotoC[k]);
+  Object.keys(fotoMinta).forEach(k => delete fotoMinta[k]);
+  $('#app').hidden = true;
+  $('#juriBar').hidden = true;
+  $('#loginBox').hidden = false;
+  $('#inNama').value = ''; $('#inPin').value = '';
+  setMsg('#loginMsg', 'Anda sudah keluar.');
+};
+
+/* ---------- tampilan ---------- */
+function renderList() {
+  const box = $('#list');
+  box.textContent = '';
+  J.peserta.forEach((p, i) => {
+    const it = h('div', { className: 'item' + (i === sel ? ' active' : '') });
+    it.onclick = () => { sel = i; renderAll(); };
+    it.append(
+      h('div', {}, h('b', { textContent: (p.urut ? 'Urut #' + p.urut : 'No. ' + p.no) + ' • ' + p.nama }),
+        h('small', { textContent: p.lagu ? p.lagu.slow + ' / ' + p.lagu.up : '' })),
+      h('span', { className: 'pill ' + (p.sudah ? 'done' : 'todo'), textContent: p.sudah ? 'Terkirim' : 'Belum' })
+    );
+    box.append(it);
+  });
+}
+
+function renderProfile() {
+  const p = J.peserta[sel], g = p.lagu || {};
+  $('#bNama').textContent = p.nama;
+  $('#bBadge').textContent = 'No. Peserta: ' + p.no + ' | ' + (p.urut ? 'Urut Final: ' + p.urut : 'Urut Final: Belum Diacak');
+  $('#bMeta').textContent = [p.usia ? p.usia + ' tahun' : '', p.jk, p.asal].filter(Boolean).join(' • ');
+  $('#s1t').textContent = g.slow || '-'; $('#s1m').textContent = g.nadaSlow || '-';
+  $('#s2t').textContent = g.up || '-';   $('#s2m').textContent = g.nadaUp || '-';
+  $('#tab1s').textContent = (g.slow || '-') + ' (' + (g.nadaSlow || '-') + ')';
+  $('#tab2s').textContent = (g.up || '-') + ' (' + (g.nadaUp || '-') + ')';
+  $('#catatan').value = bucket(p).catatan;
+  $('#catatan').disabled = p.sudah;
+  $('#btnKirim').disabled = p.sudah;
+  setMsg('#msg', p.sudah ? 'Nilai finalis ini sudah terkirim dan tidak dapat diubah.' : '');
+  tampilFoto(p);
+}
+
+async function tampilFoto(p) {
+  const box = $('#photo');
+  const pasang = f => { if (J && J.peserta[sel] === p) { box.textContent = ''; if (f) box.append(h('img', { src: f, alt: 'Foto ' + p.nama })); else box.textContent = 'Foto tidak tersedia'; } };
+  if (p.regId in fotoC) return pasang(fotoC[p.regId]);
+  box.textContent = 'Memuat foto…';
+  if (fotoMinta[p.regId]) return;
+  fotoMinta[p.regId] = true;
+  try {
+    const d = await call({ api: 'foto', ids: p.regId, juri: J.nama, pin: J.pin });
+    fotoC[p.regId] = (d.foto && d.foto[p.regId]) || '';
+  } catch (e) { fotoC[p.regId] = ''; }
+  pasang(fotoC[p.regId]);
+}
+
+function weighted(arr) {
+  return arr.reduce((a, v, i) => {
+    const n = parseFloat(v);
+    return a + (n >= 1 && n <= 100 ? n * J.kriteria[i].bobot / 100 : 0);
+  }, 0);
+}
+
+function renderRows() {
+  const p = J.peserta[sel], b = bucket(p), arr = song === 1 ? b.l1 : b.l2;
+  const body = $('#rows');
+  body.textContent = '';
+  J.kriteria.forEach((k, i) => {
+    const inp = h('input', { className: 'skor', type: 'number', min: 1, max: 100, inputMode: 'numeric', value: arr[i], disabled: p.sudah });
+    const wv = h('span', { className: 'w', id: 'w' + i, textContent: calcW(arr[i], k.bobot) });
+    inp.oninput = () => {
+      let c = inp.value.replace(/[^0-9]/g, '');
+      if (c !== '') c = String(Math.min(100, parseInt(c, 10)));
+      inp.value = c; arr[i] = c;
+      wv.textContent = calcW(c, k.bobot);
+      totals();
+    };
+    const tr = h('tr', {},
+      h('td', { className: 'n' }, h('b', { textContent: String(i + 1) })),
+      h('td', {}, h('b', { textContent: k.nama }), h('span', { className: 'desc', textContent: DESC[i] || '' })),
+      h('td', { className: 'n' }, h('b', { textContent: k.bobot + '%' })),
+      h('td', { className: 'n' }, inp),
+      h('td', { className: 'n' }, wv));
+    body.append(tr);
+  });
+  totals();
+}
+
+function calcW(v, bobot) { const n = parseFloat(v); return (n >= 1 && n <= 100 ? (n * bobot / 100) : 0).toFixed(2); }
+
+function totals() {
+  const b = bucket(J.peserta[sel]);
+  const a = Math.round(weighted(b.l1) * 100) / 100, c = Math.round(weighted(b.l2) * 100) / 100;
+  $('#t1').textContent = a.toFixed(2);
+  $('#t2').textContent = c.toFixed(2);
+  $('#tAkhir').textContent = (Math.round((weighted(b.l1) + weighted(b.l2)) / 2 * 100) / 100).toFixed(2);
+}
+
+function renderAll() { renderList(); renderProfile(); renderRows(); }
+
+function pilihLagu(n) {
+  song = n;
+  $('#tab1').classList.toggle('active', n === 1);
+  $('#tab2').classList.toggle('active', n === 2);
+  renderRows();
+}
+$('#tab1').onclick = () => pilihLagu(1);
+$('#tab2').onclick = () => pilihLagu(2);
+$('#catatan').oninput = () => { bucket(J.peserta[sel]).catatan = $('#catatan').value; };
+
+/* ---------- kirim ---------- */
+$('#btnKirim').onclick = async () => {
+  const p = J.peserta[sel], b = bucket(p), semua = b.l1.concat(b.l2);
+  if (semua.some(v => v === '' || v < 1 || v > 100 || v % 1)) {
+    return setMsg('#msg', 'Isi semua nilai Lagu 1 dan Lagu 2 dengan angka bulat 1–100 sebelum mengirim.', 1);
+  }
+  if (!confirm('Kirim nilai akhir ' + $('#tAkhir').textContent + ' untuk ' + p.nama + '?\nNilai tidak bisa diubah setelah dikirim.')) return;
+  setMsg('#msg', 'Mengirim…');
+  $('#btnKirim').disabled = true;
+  try {
+    const d = await call({ api: 'submit', juri: J.nama, pin: J.pin, regId: p.regId, n: semua.join(','), catatan: b.catatan });
+    if (!d.ok) throw new Error(d.error);
+    p.sudah = true;
+    renderAll();
+    setMsg('#msg', 'Terkirim: nilai akhir ' + d.nilai.toFixed(2) + ' untuk ' + p.nama + '.');
+  } catch (e) {
+    $('#btnKirim').disabled = false;
+    setMsg('#msg', e.message, 1);
+  }
+};
+</script>
+</body>
+</html>
