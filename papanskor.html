@@ -55,8 +55,8 @@ body.final .stage{color:#2a1200;background:linear-gradient(135deg,var(--gold),va
 body.final .stage::before{content:'👑 '}
 body.final .bar i{background:linear-gradient(90deg,var(--gold2),#fff3b0)}
 
-#list{display:grid;grid-template-columns:1fr;gap:10px;margin-:16px}
-@media(min-width:1000px){#list{grid-template-columns:1fr 1fr}.{grid-column:1/-1}}
+#list{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}
+@media(min-width:1000px){#list{grid-template-columns:1fr 1fr}.top{grid-column:1/-1}}
 
 .row{position:relative;display:grid;grid-template-columns:48px 60px 1fr auto;gap:14px;align-items:center;
   padding:10px 18px 10px 12px;border-radius:18px;background:#ffffff0f;border:1px solid #ffffff1f;backdrop-filter:blur(6px)}
@@ -65,21 +65,25 @@ body.final .bar i{background:linear-gradient(90deg,var(--gold2),#fff3b0)}
   font:400 26px var(--fd);color:var(--mut);border:2px solid #ffffff33}
 .nm{font:800 18px/1.2 var(--fb);overflow-wrap:anywhere}
 .no{color:var(--mut);font-size:13px;font-weight:700}
-.bar{height:6px;border-radius:9px;background:#ffffff1a;margin-:8px;overflow:hidden}
+.bar{height:6px;border-radius:9px;background:#ffffff1a;margin-top:8px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--rose),var(--gold));transition:width .9s ease}
 .sk{font:400 30px var(--fd);color:var(--gold);text-align:right;min-width:92px;font-variant-numeric:tabular-nums}
 .lolos{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:99px;font:800 12px var(--fb);
   color:#2a1200;background:var(--gold);vertical-align:middle}
 
 /* tiga teratas: bagian yang paling diingat */
-.{padding:16px 24px 16px 16px;grid-template-columns:72px 104px 1fr auto;gap:18px;border-width:2px}
-. .rk{font-size:52px}. .ph{width:104px;height:104px;border-width:4px}
-. .nm{font-size:clamp(20px,3.2vw,30px)}. .sk{font-size:clamp(34px,5vw,54px)}. .bar{height:9px}
+.top{padding:16px 24px 16px 16px;grid-template-columns:72px 104px 1fr auto;gap:18px;border-width:2px}
+.top .rk{font-size:52px}.top .ph{width:104px;height:104px;border-width:4px}
+.top .nm{font-size:clamp(20px,3.2vw,30px)}.top .sk{font-size:clamp(34px,5vw,54px)}.top .bar{height:9px}
 .top1{background:linear-gradient(120deg,#ffc83d33,#ff3d7f1f 70%);border-color:var(--gold);box-shadow:0 0 50px #ffc83d44}
 .top1 .rk,.top1 .ph{color:var(--gold);border-color:var(--gold)}
 .top2{border-color:var(--silver)}.top2 .rk{color:var(--silver)}.top2 .ph{border-color:var(--silver)}.top2 .sk{color:var(--silver)}
 .top3{border-color:var(--bronze)}.top3 .rk{color:var(--bronze)}.top3 .ph{border-color:var(--bronze)}.top3 .sk{color:var(--bronze)}
 
+.sw{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.sw button{font:700 13px var(--fb);color:var(--mut);background:#ffffff10;border:1px solid #ffffff2a;border-radius:99px;padding:7px 18px;cursor:pointer}
+.sw button:hover{background:#ffffff1f}
+.sw button.on{color:#2a1200;background:var(--gold);border-color:var(--gold)}
 .empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:56px 12px;font-size:20px}
 footer{margin-top:22px;text-align:center;color:var(--mut);font-size:14px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#46e08a;margin-right:8px}
@@ -107,6 +111,10 @@ footer{margin-top:22px;text-align:center;color:var(--mut);font-size:14px}
 
   <section id="list" aria-live="polite"></section>
   <footer><span class="dot" id="dot"></span><span id="stat">Menghubungkan…</span></footer>
+  <div class="sw" role="group" aria-label="Pilih tampilan papan">
+    <button id="swAudisi" type="button">Audisi</button>
+    <button id="swFinal" type="button">Grand Final</button>
+  </div>
 </main>
 
 <script>
@@ -270,10 +278,17 @@ function mulai(t) {
   $('#stage').textContent = fin ? 'Grand Final' : 'Audisi';
   $('#sub').textContent = fin ? 'Papan skor langsung, perebutan juara' : 'Papan skor langsung, penyisihan peserta';
   document.title = (fin ? 'Grand Final' : 'Audisi') + ' – Pangkep Dangdut Festival 2026';
+  $('#swAudisi').classList.toggle('on', !fin);
+  $('#swFinal').classList.toggle('on', fin);
+  $('#swAudisi').setAttribute('aria-pressed', String(!fin));
+  $('#swFinal').setAttribute('aria-pressed', String(fin));
+  try { history.replaceState(null, '', fin ? '?tahap=final' : location.pathname); } catch (e) { /* abaikan */ }
   const simpan = ls.get('papan_' + t, null);
   if (simpan && simpan.items) tampil(simpan, gen, true); // instan dari perangkat, lalu diperbarui server
   loop(gen);
 }
+$('#swAudisi').onclick = () => { if (tahap !== 'audisi') mulai('audisi'); };
+$('#swFinal').onclick = () => { if (tahap !== 'final') mulai('final'); };
 mulai(tahap);
 </script>
 </body>
