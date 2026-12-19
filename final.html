@@ -78,8 +78,8 @@ tr:nth-child(even) td{background:#f8fafc}
 
 <header class="topbar">
   <div>
-    <h1>FORM PENILAIAN DEWAN JURI — GRAND FINAL (10 BESAR)</h1>
-    <p>Pangkep Dangdut Festival 2026 • Sabtu, 19 Desember 2026 • 5 Juri • 2 Lagu / Finalis</p>
+    <h1>FORM PENILAIAN DEWAN JURI — PANGKEP DANGDUT FESTIVAL 2026</h1>
+    <p>Pangkep Dangdut Festival 2026 • Grand Final • 4 Juri Penampilan + 1 Juri Kostum</p>
   </div>
   <div class="juri-bar" id="juriBar" hidden>
     <span>Juri: <b id="juriNama"></b></span>
@@ -119,7 +119,7 @@ tr:nth-child(even) td{background:#f8fafc}
       </div>
     </section>
 
-    <div class="tabs">
+    <div class="tabs" id="tabsLagu">
       <button class="tab active" id="tab1">Penilaian Lagu 1 (Slow Beat)<small id="tab1s">-</small></button>
       <button class="tab" id="tab2">Penilaian Lagu 2 (Up Beat)<small id="tab2s">-</small></button>
     </div>
@@ -137,7 +137,7 @@ tr:nth-child(even) td{background:#f8fafc}
     <div class="sum">
       <div class="box"><div class="k">Total Nilai Lagu 1 (Slow Beat)</div><div class="v" id="t1">0.00</div></div>
       <div class="box"><div class="k">Total Nilai Lagu 2 (Up Beat)</div><div class="v" id="t2">0.00</div></div>
-      <div class="box hi"><div class="k">Nilai Akhir Juri [ (Lagu 1 + Lagu 2) ÷ 2 ]</div><div class="v" id="tAkhir">0.00</div></div>
+      <div class="box hi"><div class="k">Nilai Akhir Juri</div><div class="v" id="tAkhir">0.00</div></div>
     </div>
 
     <div class="notes">
@@ -155,7 +155,7 @@ tr:nth-child(even) td{background:#f8fafc}
 
     <div class="foot">
       <b>Skala Nilai (1–100):</b> 90–100 Istimewa • 80–89 Sangat Baik • 70–79 Baik • 60–69 Cukup • 50–59 Kurang • 1–49 Sangat Kurang.
-      Nilai yang sudah terkirim tidak dapat diubah; koreksi hanya melalui panitia. Nilai akhir Grand Final = rata-rata kelima juri.
+      Nilai yang sudah terkirim tidak dapat diubah; koreksi hanya melalui panitia. Nilai akhir Grand Final = 90% rata-rata nilai penampilan dari 4 juri + 10% nilai kostum dari 1 juri khusus.
     </div>
   </main>
 </div>
@@ -164,95 +164,110 @@ tr:nth-child(even) td{background:#f8fafc}
 // URL web app Apps Script (akhiran /exec)
 const API = 'https://script.google.com/macros/s/AKfycbxekkFcJUZUPXv-54m7MYX-AZNJMqKquB42J8ZrDURppxmlLcWF9ekt30DddbxE0upC/exec';
 
-// pegangan penilaian (urutan sama dengan 7 kriteria di server)
-const DESC = [
-  'Intonasi, kejernihan suara, kontrol vokal, dan pernapasan.',
-  'Akurasi nada dasar, kestabilan tempo, dan ketepatan ketukan.',
-  'Cengkok khas dangdut, kreatif, serta sesuai karakter lagu.',
-  'Penjiwaan lirik dan kesesuaian emosi lagu slow & up beat.',
-  'Interaksi dengan penonton dan kemampuan membangun suasana.',
-  'Gestur, ekspresi wajah, kepercayaan diri, dan keserasian kostum.',
-  'Ketepatan masuk, mengikuti intro, interlude, dan ending.'
+const DESC_FINAL = [
+  'Kualitas suara, kejernihan vokal, kontrol vokal, dan pernapasan.',
+  'Akurasi nada dasar, kestabilan tempo, dan ketepatan ritme.',
+  'Cengkok khas dangdut, kreativitas, dan kesesuaian karakter lagu.',
+  'Penjiwaan lirik dan interpretasi emosi lagu.',
+  'Interaksi dengan penonton dan kemampuan menguasai panggung.',
+  'Gestur, ekspresi wajah, kepercayaan diri, dan penampilan.',
+  'Ketepatan masuk, mengikuti intro, interlude, dan ending musik.'
 ];
-
+const DESC_KOSTUM = [
+  'Kesesuaian busana dengan karakter dan konsep lagu yang dibawakan.',
+  'Kreativitas, orisinalitas, dan keunikan desain busana.',
+  'Kerapian, estetika, kenyamanan visual, dan keserasian keseluruhan.',
+  'Kesesuaian kostum dengan tema Pangkep Dangdut Festival 2026.'
+];
 const $ = s => document.querySelector(s);
 const h = (t, a = {}, ...k) => { const e = document.createElement(t); Object.assign(e, a); k.forEach(x => e.append(x)); return e; };
-const call = async o => (await fetch(API + '?' + new URLSearchParams(o))).json();
+const call = async o => {
+  const r = await fetch(API + '?' + new URLSearchParams(o));
+  const d = await r.json();
+  if (!r.ok) throw new Error('Gagal menghubungi server.');
+  return d;
+};
 const setMsg = (sel, t, err) => { const m = $(sel); m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); };
 
 let J = null, sel = 0, song = 1;
-let draft = {};          // regId -> {l1:[], l2:[], catatan}
+let draft = {}; // regId -> {l1:[], l2:[], kostum:[], catatan:''}
 const fotoC = {}, fotoMinta = {};
-
+const isKostum = () => J && J.tahap === 'kostum';
 function bucket(p) {
-  if (!draft[p.regId]) draft[p.regId] = { l1: Array(J.kriteria.length).fill(''), l2: Array(J.kriteria.length).fill(''), catatan: '' };
+  if (!draft[p.regId]) draft[p.regId] = {
+    l1: Array(J.kriteria.length).fill(''),
+    l2: Array(J.kriteria.length).fill(''),
+    kostum: Array(J.kriteria.length).fill(''),
+    catatan: ''
+  };
   return draft[p.regId];
 }
+function laguSudah(p, n) {
+  return !!(p.statusLagu && (n === 1 ? p.statusLagu.lagu1 : p.statusLagu.lagu2));
+}
 
-/* ---------- login ---------- */
+/* LOGIN */
 async function masuk() {
-  setMsg('#loginMsg', 'Masuk…');
+  setMsg('#loginMsg', 'Memeriksa akun…');
   try {
     const nama = $('#inNama').value.trim(), pin = $('#inPin').value.trim();
     const d = await call({ api: 'login', juri: nama, pin });
-    if (!d.ok) throw new Error(d.error);
-    if (d.tahap !== 'final') throw new Error('Akun ini bukan juri Grand Final. Gunakan halaman penilaian audisi.');
-    J = { ...d, nama, pin };
+    if (!d.ok) throw new Error(d.error || 'Login gagal.');
+    if (!['final', 'kostum'].includes(d.tahap)) throw new Error('Akun ini bukan akun juri Grand Final.');
+    J = { ...d, nama: d.juri || nama, pin };
     draft = {}; sel = 0; song = 1;
-    $('#loginBox').hidden = true;
-    $('#app').hidden = false;
-    $('#juriBar').hidden = false;
-    $('#juriNama').textContent = d.juri;
+    $('#loginBox').hidden = true; $('#app').hidden = false; $('#juriBar').hidden = false;
+    $('#juriNama').textContent = J.nama + (isKostum() ? ' • Juri Kostum' : ' • Juri Penampilan');
     $('#inPin').value = '';
+    $('#tabsLagu').hidden = isKostum();
+    $('.topbar p').textContent = isKostum()
+      ? 'Grand Final • Penilaian Kostum • 1 kali penilaian per finalis'
+      : 'Grand Final • Penilaian Penampilan • 2 lagu per finalis';
     renderAll();
-  } catch (e) { setMsg('#loginMsg', e.message, 1); }
+  } catch (e) { setMsg('#loginMsg', e.message, true); }
 }
 $('#btnMasuk').onclick = masuk;
 $('#inPin').addEventListener('keydown', e => { if (e.key === 'Enter') masuk(); });
-
 $('#btnKeluar').onclick = () => {
   J = null; draft = {};
   Object.keys(fotoC).forEach(k => delete fotoC[k]);
   Object.keys(fotoMinta).forEach(k => delete fotoMinta[k]);
-  $('#app').hidden = true;
-  $('#juriBar').hidden = true;
-  $('#loginBox').hidden = false;
+  $('#app').hidden = true; $('#juriBar').hidden = true; $('#loginBox').hidden = false;
   $('#inNama').value = ''; $('#inPin').value = '';
   setMsg('#loginMsg', 'Anda sudah keluar.');
 };
 
-/* ---------- tampilan ---------- */
+/* DAFTAR & PROFIL */
 function renderList() {
-  const box = $('#list');
-  box.textContent = '';
+  const box = $('#list'); box.textContent = '';
   J.peserta.forEach((p, i) => {
     const it = h('div', { className: 'item' + (i === sel ? ' active' : '') });
-    it.onclick = () => { sel = i; renderAll(); };
+    it.onclick = () => { sel = i; song = 1; renderAll(); };
+    const judul = isKostum() ? 'Penilaian kostum' : ((p.laguSlow || '-') + ' / ' + (p.laguUp || '-'));
     it.append(
       h('div', {}, h('b', { textContent: (p.urut ? 'Urut #' + p.urut : 'No. ' + p.no) + ' • ' + p.nama }),
-        h('small', { textContent: p.lagu ? p.lagu.slow + ' / ' + p.lagu.up : '' })),
+        h('small', { textContent: judul })),
       h('span', { className: 'pill ' + (p.sudah ? 'done' : 'todo'), textContent: p.sudah ? 'Terkirim' : 'Belum' })
     );
     box.append(it);
   });
 }
-
 function renderProfile() {
-  const p = J.peserta[sel], g = p.lagu || {};
+  const p = J.peserta[sel], b = bucket(p);
   $('#bNama').textContent = p.nama;
   $('#bBadge').textContent = 'No. Peserta: ' + p.no + ' | ' + (p.urut ? 'Urut Final: ' + p.urut : 'Urut Final: Belum Diacak');
   $('#bMeta').textContent = [p.usia ? p.usia + ' tahun' : '', p.jk, p.asal].filter(Boolean).join(' • ');
-  $('#s1t').textContent = g.slow || '-'; $('#s1m').textContent = g.nadaSlow || '-';
-  $('#s2t').textContent = g.up || '-';   $('#s2m').textContent = g.nadaUp || '-';
-  $('#tab1s').textContent = (g.slow || '-') + ' (' + (g.nadaSlow || '-') + ')';
-  $('#tab2s').textContent = (g.up || '-') + ' (' + (g.nadaUp || '-') + ')';
-  $('#catatan').value = bucket(p).catatan;
+  $('#s1t').textContent = p.laguSlow || '-'; $('#s1m').textContent = p.nadaSlow || '-';
+  $('#s2t').textContent = p.laguUp || '-'; $('#s2m').textContent = p.nadaUp || '-';
+  $('#tab1s').textContent = (p.laguSlow || '-') + ' (' + (p.nadaSlow || '-') + ')';
+  $('#tab2s').textContent = (p.laguUp || '-') + ' (' + (p.nadaUp || '-') + ')';
+  $('#catatan').value = b.catatan;
   $('#catatan').disabled = p.sudah;
-  $('#btnKirim').disabled = p.sudah;
-  setMsg('#msg', p.sudah ? 'Nilai finalis ini sudah terkirim dan tidak dapat diubah.' : '');
+  $('#btnKirim').disabled = isKostum() ? p.sudah : laguSudah(p, song);
+  if (isKostum()) setMsg('#msg', p.sudah ? 'Penilaian kostum finalis ini sudah terkirim dan tidak dapat diubah.' : 'Isi penilaian kostum satu kali untuk finalis ini.');
+  else setMsg('#msg', p.sudah ? 'Nilai kedua lagu finalis ini sudah terkirim.' : (laguSudah(p, song) ? 'Nilai lagu ini sudah terkirim.' : ''));
   tampilFoto(p);
 }
-
 async function tampilFoto(p) {
   const box = $('#photo');
   const pasang = f => { if (J && J.peserta[sel] === p) { box.textContent = ''; if (f) box.append(h('img', { src: f, alt: 'Foto ' + p.nama })); else box.textContent = 'Foto tidak tersedia'; } };
@@ -267,78 +282,88 @@ async function tampilFoto(p) {
   pasang(fotoC[p.regId]);
 }
 
+/* INPUT NILAI */
 function weighted(arr) {
   return arr.reduce((a, v, i) => {
     const n = parseFloat(v);
     return a + (n >= 1 && n <= 100 ? n * J.kriteria[i].bobot / 100 : 0);
   }, 0);
 }
-
+function calcW(v, bobot) { const n = parseFloat(v); return (n >= 1 && n <= 100 ? n * bobot / 100 : 0).toFixed(2); }
 function renderRows() {
-  const p = J.peserta[sel], b = bucket(p), arr = song === 1 ? b.l1 : b.l2;
-  const body = $('#rows');
-  body.textContent = '';
+  const p = J.peserta[sel], b = bucket(p);
+  const arr = isKostum() ? b.kostum : (song === 1 ? b.l1 : b.l2);
+  const sudah = isKostum() ? p.sudah : laguSudah(p, song);
+  const desc = isKostum() ? DESC_KOSTUM : DESC_FINAL;
+  const body = $('#rows'); body.textContent = '';
   J.kriteria.forEach((k, i) => {
-    const inp = h('input', { className: 'skor', type: 'number', min: 1, max: 100, inputMode: 'numeric', value: arr[i], disabled: p.sudah });
-    const wv = h('span', { className: 'w', id: 'w' + i, textContent: calcW(arr[i], k.bobot) });
+    const inp = h('input', { className: 'skor', type: 'number', min: 1, max: 100, step: 1, inputMode: 'numeric', value: arr[i], disabled: sudah });
+    const wv = h('span', { className: 'w', textContent: calcW(arr[i], k.bobot) });
     inp.oninput = () => {
       let c = inp.value.replace(/[^0-9]/g, '');
       if (c !== '') c = String(Math.min(100, parseInt(c, 10)));
-      inp.value = c; arr[i] = c;
-      wv.textContent = calcW(c, k.bobot);
-      totals();
+      inp.value = c; arr[i] = c; wv.textContent = calcW(c, k.bobot); totals();
     };
-    const tr = h('tr', {},
+    body.append(h('tr', {},
       h('td', { className: 'n' }, h('b', { textContent: String(i + 1) })),
-      h('td', {}, h('b', { textContent: k.nama }), h('span', { className: 'desc', textContent: DESC[i] || '' })),
+      h('td', {}, h('b', { textContent: k.nama }), h('span', { className: 'desc', textContent: desc[i] || '' })),
       h('td', { className: 'n' }, h('b', { textContent: k.bobot + '%' })),
-      h('td', { className: 'n' }, inp),
-      h('td', { className: 'n' }, wv));
-    body.append(tr);
+      h('td', { className: 'n' }, inp), h('td', { className: 'n' }, wv)
+    ));
   });
   totals();
 }
-
-function calcW(v, bobot) { const n = parseFloat(v); return (n >= 1 && n <= 100 ? (n * bobot / 100) : 0).toFixed(2); }
-
 function totals() {
   const b = bucket(J.peserta[sel]);
-  const a = Math.round(weighted(b.l1) * 100) / 100, c = Math.round(weighted(b.l2) * 100) / 100;
-  $('#t1').textContent = a.toFixed(2);
-  $('#t2').textContent = c.toFixed(2);
-  $('#tAkhir').textContent = (Math.round((weighted(b.l1) + weighted(b.l2)) / 2 * 100) / 100).toFixed(2);
+  if (isKostum()) {
+    $('.sum .box:nth-child(1) .k').textContent = 'Nilai Penilaian Kostum';
+    $('.sum .box:nth-child(2)').hidden = true;
+    $('.sum .box:nth-child(3) .k').textContent = 'Nilai Kostum Finalis';
+    const v = weighted(b.kostum);
+    $('#t1').textContent = v.toFixed(2); $('#t2').textContent = '—'; $('#tAkhir').textContent = v.toFixed(2);
+  } else {
+    $('.sum .box:nth-child(1) .k').textContent = 'Total Nilai Lagu 1 (Slow Beat)';
+    $('.sum .box:nth-child(2)').hidden = false;
+    $('.sum .box:nth-child(3) .k').textContent = 'Nilai Akhir Juri [ (Lagu 1 + Lagu 2) ÷ 2 ]';
+    const a = weighted(b.l1), c = weighted(b.l2);
+    $('#t1').textContent = a.toFixed(2); $('#t2').textContent = c.toFixed(2);
+    $('#tAkhir').textContent = ((a + c) / 2).toFixed(2);
+  }
 }
-
 function renderAll() { renderList(); renderProfile(); renderRows(); }
-
-function pilihLagu(n) {
-  song = n;
-  $('#tab1').classList.toggle('active', n === 1);
-  $('#tab2').classList.toggle('active', n === 2);
-  renderRows();
-}
+function pilihLagu(n) { song = n; $('#tab1').classList.toggle('active', n === 1); $('#tab2').classList.toggle('active', n === 2); renderProfile(); renderRows(); }
 $('#tab1').onclick = () => pilihLagu(1);
 $('#tab2').onclick = () => pilihLagu(2);
 $('#catatan').oninput = () => { bucket(J.peserta[sel]).catatan = $('#catatan').value; };
 
-/* ---------- kirim ---------- */
+/* KIRIM NILAI */
 $('#btnKirim').onclick = async () => {
-  const p = J.peserta[sel], b = bucket(p), semua = b.l1.concat(b.l2);
-  if (semua.some(v => v === '' || v < 1 || v > 100 || v % 1)) {
-    return setMsg('#msg', 'Isi semua nilai Lagu 1 dan Lagu 2 dengan angka bulat 1–100 sebelum mengirim.', 1);
+  const p = J.peserta[sel], b = bucket(p);
+  const arr = isKostum() ? b.kostum : (song === 1 ? b.l1 : b.l2);
+  if (arr.some(v => v === '' || Number(v) < 1 || Number(v) > 100 || Number(v) % 1)) {
+    return setMsg('#msg', 'Isi semua kriteria dengan angka bulat 1–100 sebelum mengirim.', true);
   }
-  if (!confirm('Kirim nilai akhir ' + $('#tAkhir').textContent + ' untuk ' + p.nama + '?\nNilai tidak bisa diubah setelah dikirim.')) return;
-  setMsg('#msg', 'Mengirim…');
-  $('#btnKirim').disabled = true;
+  if (isKostum() && p.sudah) return setMsg('#msg', 'Nilai kostum finalis ini sudah pernah dikirim.', true);
+  if (!isKostum() && laguSudah(p, song)) return setMsg('#msg', 'Nilai lagu ini sudah pernah dikirim.', true);
+  const nilai = weighted(arr).toFixed(2);
+  const label = isKostum() ? 'nilai kostum' : ('nilai Lagu ' + song);
+  if (!confirm('Kirim ' + label + ' ' + nilai + ' untuk ' + p.nama + '?\nNilai tidak bisa diubah setelah dikirim.')) return;
+  setMsg('#msg', 'Mengirim…'); $('#btnKirim').disabled = true;
   try {
-    const d = await call({ api: 'submit', juri: J.nama, pin: J.pin, regId: p.regId, n: semua.join(','), catatan: b.catatan });
-    if (!d.ok) throw new Error(d.error);
-    p.sudah = true;
+    const d = await call({ api: 'submit', juri: J.nama, pin: J.pin, regId: p.regId,
+      lagu: isKostum() ? '1' : String(song), n: arr.join(','), catatan: b.catatan });
+    if (!d.ok) throw new Error(d.error || 'Gagal menyimpan nilai.');
+    if (isKostum()) p.sudah = true;
+    else {
+      if (!p.statusLagu) p.statusLagu = { lagu1: false, lagu2: false };
+      if (song === 1) p.statusLagu.lagu1 = true; else p.statusLagu.lagu2 = true;
+      p.sudah = !!(p.statusLagu.lagu1 && p.statusLagu.lagu2);
+    }
     renderAll();
-    setMsg('#msg', 'Terkirim: nilai akhir ' + d.nilai.toFixed(2) + ' untuk ' + p.nama + '.');
+    setMsg('#msg', 'Terkirim: ' + label + ' ' + Number(d.nilai).toFixed(2) + ' untuk ' + p.nama + '.');
   } catch (e) {
     $('#btnKirim').disabled = false;
-    setMsg('#msg', e.message, 1);
+    setMsg('#msg', e.message, true);
   }
 };
 </script>
