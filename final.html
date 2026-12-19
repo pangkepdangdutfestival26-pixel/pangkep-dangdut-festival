@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -10,20 +11,21 @@
 body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
 [hidden]{display:none!important}
 .topbar{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;padding:16px 24px;border-bottom:4px solid var(--gold);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
-.topbar h1{margin:0;font-size:1.2rem}.topbar p{margin:3px 0 0;font-size:.85rem;color:#fde68a;font-weight:500}
+.topbar h1{margin:0;font-size:1.2rem}
+.topbar p{margin:3px 0 0;font-size:.85rem;color:#fde68a;font-weight:500}
 .juri-bar{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);padding:8px 12px;border-radius:8px;font-size:.85rem}
 .btn-sm{border:1px solid var(--border);background:#f8fafc;color:var(--navy);padding:5px 10px;border-radius:6px;font-size:.78rem;font-weight:600;cursor:pointer}
 .btn-primary{background:var(--navy);color:#fff;border:0;padding:10px 18px;border-radius:8px;font-weight:700;font-size:.9rem;cursor:pointer}
 .btn-primary:disabled{background:#94a3b8;cursor:not-allowed}
 .btn-secondary{background:#fff;color:var(--navy);border:1.5px solid var(--navy);padding:9px 14px;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer}
-/* login */
 .login{max-width:380px;margin:60px auto;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;box-shadow:0 2px 10px rgba(15,23,42,.06)}
-.login h2{margin:0 0 4px;color:var(--navy);font-size:1.1rem}.login p{margin:0 0 14px;color:var(--muted);font-size:.85rem}
+.login h2{margin:0 0 4px;color:var(--navy);font-size:1.1rem}
+.login p{margin:0 0 14px;color:var(--muted);font-size:.85rem}
 .login label{display:block;font-size:.8rem;font-weight:700;color:var(--navy);margin:10px 0 4px}
 .login input{width:100%;padding:10px;border:1.5px solid #94a3b8;border-radius:8px;font-size:1rem}
 .login .btn-primary{width:100%;margin-top:16px}
-.msg{min-height:20px;margin-top:10px;font-size:.85rem;color:var(--ok);font-weight:600}.msg.err{color:var(--err)}
-/* layout */
+.msg{min-height:20px;margin-top:10px;font-size:.85rem;color:var(--ok);font-weight:600}
+.msg.err{color:var(--err)}
 .container{max-width:1280px;margin:20px auto;padding:0 16px 40px;display:grid;grid-template-columns:310px 1fr;gap:20px}
 @media(max-width:960px){.container{grid-template-columns:1fr}}
 .sidebar{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;align-self:start}
@@ -32,9 +34,11 @@ body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg
 .item{border:1px solid var(--border);border-radius:8px;padding:9px 11px;cursor:pointer;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .item:hover{border-color:var(--navy-2);background:#f8fafc}
 .item.active{border-color:var(--navy);background:var(--gold-soft);box-shadow:inset 3px 0 0 var(--gold)}
-.item b{font-size:.86rem}.item small{display:block;font-size:.74rem;color:var(--muted)}
+.item b{font-size:.86rem}
+.item small{display:block;font-size:.74rem;color:var(--muted)}
 .pill{font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:6px;white-space:nowrap}
-.pill.done{background:var(--ok-bg);color:var(--ok);border:1px solid #99f6e4}.pill.todo{background:#f1f5f9;color:#475569;border:1px solid #cbd5e1}
+.pill.done{background:var(--ok-bg);color:var(--ok);border:1px solid #99f6e4}
+.pill.todo{background:#f1f5f9;color:#475569;border:1px solid #cbd5e1}
 .main{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px}
 .profile{display:grid;grid-template-columns:165px 1fr;gap:18px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:18px}
 @media(max-width:640px){.profile{grid-template-columns:1fr}}
@@ -47,11 +51,14 @@ body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg
 .songs{display:grid;grid-template-columns:repeat(2,minmax(200px,1fr));gap:10px}
 @media(max-width:640px){.songs{grid-template-columns:1fr}}
 .song{background:#fff;border:1px solid #cbd5e1;border-left:4px solid var(--gold);border-radius:8px;padding:9px 12px}
-.song .l{font-size:.72rem;font-weight:700;text-transform:uppercase;color:#92400e}.song .t{font-size:.92rem;font-weight:700;color:var(--navy);margin:2px 0}.song .m{font-size:.78rem;color:var(--muted)}
+.song .l{font-size:.72rem;font-weight:700;text-transform:uppercase;color:#92400e}
+.song .t{font-size:.92rem;font-weight:700;color:var(--navy);margin:2px 0}
+.song .m{font-size:.78rem;color:var(--muted)}
 .tabs{display:flex;gap:10px;margin-bottom:14px}
 .tab{flex:1;padding:10px 14px;border-radius:8px;border:1.5px solid var(--border);background:#f8fafc;color:var(--text);font-weight:700;font-size:.86rem;cursor:pointer;text-align:left}
 .tab small{display:block;font-weight:500;font-size:.75rem;color:var(--muted)}
-.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}.tab.active small{color:#fde68a}
+.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tab.active small{color:#fde68a}
 .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
 table{width:100%;border-collapse:collapse;font-size:.86rem}
 th{background:var(--navy);color:#fff;padding:10px;text-align:left;font-size:.8rem}
@@ -66,8 +73,10 @@ tr:nth-child(even) td{background:#f8fafc}
 @media(max-width:720px){.sum{grid-template-columns:1fr}}
 .box{border:1px solid var(--border);border-radius:9px;padding:11px 14px;background:#f8fafc}
 .box.hi{background:var(--gold-soft);border-color:#eab308}
-.box .k{font-size:.75rem;color:var(--muted);font-weight:600}.box .v{font-size:1.25rem;font-weight:800;color:var(--navy);margin-top:2px}
-.notes{margin-top:14px}.notes label{display:block;font-size:.82rem;font-weight:700;color:var(--navy);margin-bottom:5px}
+.box .k{font-size:.75rem;color:var(--muted);font-weight:600}
+.box .v{font-size:1.25rem;font-weight:800;color:var(--navy);margin-top:2px}
+.notes{margin-top:14px}
+.notes label{display:block;font-size:.82rem;font-weight:700;color:var(--navy);margin-bottom:5px}
 .notes textarea{width:100%;min-height:64px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);font-family:inherit;font-size:.84rem}
 .actions{margin-top:16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
 .foot{margin-top:18px;padding-top:12px;border-top:1px dashed var(--border);font-size:.75rem;color:var(--muted)}
@@ -87,7 +96,6 @@ tr:nth-child(even) td{background:#f8fafc}
   </div>
 </header>
 
-<!-- LOGIN -->
 <section class="login" id="loginBox">
   <h2>Masuk Dewan Juri</h2>
   <p>Gunakan nama juri dan PIN yang diberikan panitia.</p>
@@ -99,7 +107,6 @@ tr:nth-child(even) td{background:#f8fafc}
   <div class="msg" id="loginMsg"></div>
 </section>
 
-<!-- FORM -->
 <div class="container" id="app" hidden>
   <aside class="sidebar">
     <h2>Daftar 10 Finalis</h2>
@@ -127,8 +134,11 @@ tr:nth-child(even) td{background:#f8fafc}
     <div class="table-wrap">
       <table>
         <thead><tr>
-          <th class="n" style="width:46px">No</th><th>Kriteria &amp; Pegangan Penilaian Grand Final</th>
-          <th class="n" style="width:75px">Bobot</th><th class="n" style="width:105px">Skor (1–100)</th><th class="n" style="width:115px">Nilai Terbobot</th>
+          <th class="n" style="width:46px">No</th>
+          <th>Kriteria &amp; Pegangan Penilaian Grand Final</th>
+          <th class="n" style="width:75px">Bobot</th>
+          <th class="n" style="width:105px">Skor (1–100)</th>
+          <th class="n" style="width:115px">Nilai Terbobot</th>
         </tr></thead>
         <tbody id="rows"></tbody>
       </table>
@@ -154,14 +164,15 @@ tr:nth-child(even) td{background:#f8fafc}
     </div>
 
     <div class="foot">
-      <b>Skala Nilai (1–100):</b> 90–100 Istimewa • 80–89 Sangat Baik • 70–79 Baik • 60–69 Cukup • 50–59 Kurang • 1–49 Sangat Kurang.
-      Nilai yang sudah terkirim tidak dapat diubah; koreksi hanya melalui panitia. Nilai akhir Grand Final = 90% rata-rata nilai penampilan dari 4 juri + 10% nilai kostum dari 1 juri khusus.
+      <b>Skala Nilai (1–100):</b>
+      90–100 Istimewa • 80–89 Sangat Baik • 70–79 Baik • 60–69 Cukup • 50–59 Kurang • 1–49 Sangat Kurang.
+      Nilai yang sudah terkirim tidak dapat diubah; koreksi hanya melalui panitia.
+      Nilai akhir Grand Final = 90% rata-rata nilai penampilan dari 4 juri + 10% nilai kostum dari 1 juri khusus.
     </div>
   </main>
 </div>
 
 <script>
-// URL web app Apps Script (akhiran /exec)
 const API = 'https://script.google.com/macros/s/AKfycbxekkFcJUZUPXv-54m7MYX-AZNJMqKquB42J8ZrDURppxmlLcWF9ekt30DddbxE0upC/exec';
 
 const DESC_FINAL = [
@@ -173,197 +184,525 @@ const DESC_FINAL = [
   'Gestur, ekspresi wajah, kepercayaan diri, dan penampilan.',
   'Ketepatan masuk, mengikuti intro, interlude, dan ending musik.'
 ];
+
 const DESC_KOSTUM = [
   'Kesesuaian busana dengan karakter dan konsep lagu yang dibawakan.',
   'Kreativitas, orisinalitas, dan keunikan desain busana.',
   'Kerapian, estetika, kenyamanan visual, dan keserasian keseluruhan.',
   'Kesesuaian kostum dengan tema Pangkep Dangdut Festival 2026.'
 ];
+
 const $ = s => document.querySelector(s);
-const h = (t, a = {}, ...k) => { const e = document.createElement(t); Object.assign(e, a); k.forEach(x => e.append(x)); return e; };
+const h = (t,a={},...k) => {
+  const e = document.createElement(t);
+  Object.assign(e,a);
+  k.forEach(x=>e.append(x));
+  return e;
+};
+
 const call = async o => {
-  const r = await fetch(API + '?' + new URLSearchParams(o));
+  const r = await fetch(API+'?'+new URLSearchParams(o));
   const d = await r.json();
-  if (!r.ok) throw new Error('Gagal menghubungi server.');
+  if(!r.ok) throw new Error('Gagal menghubungi server.');
   return d;
 };
-const setMsg = (sel, t, err) => { const m = $(sel); m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); };
 
-let J = null, sel = 0, song = 1;
-let draft = {}; // regId -> {l1:[], l2:[], kostum:[], catatan:''}
-const fotoC = {}, fotoMinta = {};
-const isKostum = () => J && J.tahap === 'kostum';
-function bucket(p) {
-  if (!draft[p.regId]) draft[p.regId] = {
-    l1: Array(J.kriteria.length).fill(''),
-    l2: Array(J.kriteria.length).fill(''),
-    kostum: Array(J.kriteria.length).fill(''),
-    catatan: ''
-  };
+const setMsg = (sel,t,err) => {
+  const m=$(sel);
+  m.textContent=t;
+  m.className='msg'+(err?' err':'');
+};
+
+let J=null,sel=0,song=1;
+let draft={};
+let sedangKirim=false;
+const fotoC={},fotoMinta={};
+
+const isKostum=()=>J&&J.tahap==='kostum';
+
+function bucket(p){
+  if(!draft[p.regId]){
+    draft[p.regId]={
+      l1:Array(J.kriteria.length).fill(''),
+      l2:Array(J.kriteria.length).fill(''),
+      kostum:Array(J.kriteria.length).fill(''),
+      catatan:''
+    };
+  }
   return draft[p.regId];
 }
-function laguSudah(p, n) {
-  return !!(p.statusLagu && (n === 1 ? p.statusLagu.lagu1 : p.statusLagu.lagu2));
+
+function laguSudah(p,n){
+  return !!(p.statusLagu&&(n===1?p.statusLagu.lagu1:p.statusLagu.lagu2));
+}
+
+function semuaLaguSelesai(p){
+  return laguSudah(p,1)&&laguSudah(p,2);
+}
+
+function statusSelesai(p){
+  return isKostum()?!!p.sudah:semuaLaguSelesai(p);
+}
+
+function cariFinalisBerikutnya(){
+  const daftar=J.peserta;
+  if(!daftar.length)return -1;
+
+  for(let i=sel+1;i<daftar.length;i++){
+    if(!statusSelesai(daftar[i]))return i;
+  }
+
+  for(let i=0;i<sel;i++){
+    if(!statusSelesai(daftar[i]))return i;
+  }
+
+  return -1;
+}
+
+function cariLaguBerikutnya(p){
+  if(!laguSudah(p,1))return 1;
+  if(!laguSudah(p,2))return 2;
+  return 0;
 }
 
 /* LOGIN */
-async function masuk() {
-  setMsg('#loginMsg', 'Memeriksa akun…');
-  try {
-    const nama = $('#inNama').value.trim(), pin = $('#inPin').value.trim();
-    const d = await call({ api: 'login', juri: nama, pin });
-    if (!d.ok) throw new Error(d.error || 'Login gagal.');
-    if (!['final', 'kostum'].includes(d.tahap)) throw new Error('Akun ini bukan akun juri Grand Final.');
-    J = { ...d, nama: d.juri || nama, pin };
-    draft = {}; sel = 0; song = 1;
-    $('#loginBox').hidden = true; $('#app').hidden = false; $('#juriBar').hidden = false;
-    $('#juriNama').textContent = J.nama + (isKostum() ? ' • Juri Kostum' : ' • Juri Penampilan');
-    $('#inPin').value = '';
-    $('#tabsLagu').hidden = isKostum();
-    $('.topbar p').textContent = isKostum()
-      ? 'Grand Final • Penilaian Kostum • 1 kali penilaian per finalis'
-      : 'Grand Final • Penilaian Penampilan • 2 lagu per finalis';
+async function masuk(){
+  setMsg('#loginMsg','Memeriksa akun…');
+  $('#btnMasuk').disabled=true;
+
+  try{
+    const nama=$('#inNama').value.trim();
+    const pin=$('#inPin').value.trim();
+
+    const d=await call({api:'login',juri:nama,pin});
+
+    if(!d.ok)throw new Error(d.error||'Login gagal.');
+    if(!['final','kostum'].includes(d.tahap))
+      throw new Error('Akun ini bukan akun juri Grand Final.');
+
+    if(!Array.isArray(d.peserta)||!Array.isArray(d.kriteria))
+      throw new Error('Data finalis atau kriteria penilaian tidak valid.');
+
+    J={...d,nama:d.juri||nama,pin};
+    draft={};
+    sel=0;
+    song=1;
+
+    $('#loginBox').hidden=true;
+    $('#app').hidden=false;
+    $('#juriBar').hidden=false;
+    $('#juriNama').textContent=J.nama+(isKostum()?' • Juri Kostum':' • Juri Penampilan');
+    $('#inPin').value='';
+
+    $('#tabsLagu').hidden=isKostum();
+
+    $('.topbar p').textContent=isKostum()
+      ?'Grand Final • Penilaian Kostum • 1 kali penilaian per finalis'
+      :'Grand Final • Penilaian Penampilan • 2 lagu per finalis';
+
+    if(J.peserta.length===0){
+      tampilSelesai();
+      return;
+    }
+
+    const pertama=J.peserta.findIndex(p=>!statusSelesai(p));
+    sel=pertama>=0?pertama:0;
+
+    if(!isKostum()&&statusSelesai(J.peserta[sel])){
+      tampilSelesai();
+      return;
+    }
+
+    song=isKostum()?1:cariLaguBerikutnya(J.peserta[sel])||1;
     renderAll();
-  } catch (e) { setMsg('#loginMsg', e.message, true); }
+
+  }catch(e){
+    setMsg('#loginMsg',e.message,true);
+  }finally{
+    $('#btnMasuk').disabled=false;
+  }
 }
-$('#btnMasuk').onclick = masuk;
-$('#inPin').addEventListener('keydown', e => { if (e.key === 'Enter') masuk(); });
-$('#btnKeluar').onclick = () => {
-  J = null; draft = {};
-  Object.keys(fotoC).forEach(k => delete fotoC[k]);
-  Object.keys(fotoMinta).forEach(k => delete fotoMinta[k]);
-  $('#app').hidden = true; $('#juriBar').hidden = true; $('#loginBox').hidden = false;
-  $('#inNama').value = ''; $('#inPin').value = '';
-  setMsg('#loginMsg', 'Anda sudah keluar.');
+
+$('#btnMasuk').onclick=masuk;
+$('#inPin').addEventListener('keydown',e=>{
+  if(e.key==='Enter')masuk();
+});
+
+$('#btnKeluar').onclick=()=>{
+  J=null;
+  draft={};
+  sedangKirim=false;
+
+  Object.keys(fotoC).forEach(k=>delete fotoC[k]);
+  Object.keys(fotoMinta).forEach(k=>delete fotoMinta[k]);
+
+  $('#app').hidden=true;
+  $('#juriBar').hidden=true;
+  $('#loginBox').hidden=false;
+  $('#inNama').value='';
+  $('#inPin').value='';
+  $('#btnMasuk').disabled=false;
+
+  setMsg('#loginMsg','Anda sudah keluar.');
 };
 
-/* DAFTAR & PROFIL */
-function renderList() {
-  const box = $('#list'); box.textContent = '';
-  J.peserta.forEach((p, i) => {
-    const it = h('div', { className: 'item' + (i === sel ? ' active' : '') });
-    it.onclick = () => { sel = i; song = 1; renderAll(); };
-    const judul = isKostum() ? 'Penilaian kostum' : ((p.laguSlow || '-') + ' / ' + (p.laguUp || '-'));
+/* DAFTAR FINALIS */
+function renderList(){
+  const box=$('#list');
+  box.textContent='';
+
+  J.peserta.forEach((p,i)=>{
+    const selesai=statusSelesai(p);
+
+    const it=h('div',{
+      className:'item'+(i===sel?' active':'')
+    });
+
+    it.onclick=()=>{
+      if(sedangKirim)return;
+
+      sel=i;
+      if(!isKostum()){
+        song=cariLaguBerikutnya(p)||1;
+      }else{
+        song=1;
+      }
+      renderAll();
+    };
+
+    const judul=isKostum()
+      ?'Penilaian kostum'
+      :( (p.laguSlow||'-')+' / '+(p.laguUp||'-'));
+
     it.append(
-      h('div', {}, h('b', { textContent: (p.urut ? 'Urut #' + p.urut : 'No. ' + p.no) + ' • ' + p.nama }),
-        h('small', { textContent: judul })),
-      h('span', { className: 'pill ' + (p.sudah ? 'done' : 'todo'), textContent: p.sudah ? 'Terkirim' : 'Belum' })
+      h('div',{},
+        h('b',{textContent:(p.urut?'Urut #'+p.urut:'No. '+p.no)+' • '+p.nama}),
+        h('small',{textContent:judul})
+      ),
+      h('span',{
+        className:'pill '+(selesai?'done':'todo'),
+        textContent:selesai?'Terkirim':'Belum selesai'
+      })
     );
+
     box.append(it);
   });
 }
-function renderProfile() {
-  const p = J.peserta[sel], b = bucket(p);
-  $('#bNama').textContent = p.nama;
-  $('#bBadge').textContent = 'No. Peserta: ' + p.no + ' | ' + (p.urut ? 'Urut Final: ' + p.urut : 'Urut Final: Belum Diacak');
-  $('#bMeta').textContent = [p.usia ? p.usia + ' tahun' : '', p.jk, p.asal].filter(Boolean).join(' • ');
-  $('#s1t').textContent = p.laguSlow || '-'; $('#s1m').textContent = p.nadaSlow || '-';
-  $('#s2t').textContent = p.laguUp || '-'; $('#s2m').textContent = p.nadaUp || '-';
-  $('#tab1s').textContent = (p.laguSlow || '-') + ' (' + (p.nadaSlow || '-') + ')';
-  $('#tab2s').textContent = (p.laguUp || '-') + ' (' + (p.nadaUp || '-') + ')';
-  $('#catatan').value = b.catatan;
-  $('#catatan').disabled = p.sudah;
-  $('#btnKirim').disabled = isKostum() ? p.sudah : laguSudah(p, song);
-  if (isKostum()) setMsg('#msg', p.sudah ? 'Penilaian kostum finalis ini sudah terkirim dan tidak dapat diubah.' : 'Isi penilaian kostum satu kali untuk finalis ini.');
-  else setMsg('#msg', p.sudah ? 'Nilai kedua lagu finalis ini sudah terkirim.' : (laguSudah(p, song) ? 'Nilai lagu ini sudah terkirim.' : ''));
+
+/* PROFIL */
+function renderProfile(){
+  const p=J.peserta[sel];
+  if(!p)return;
+
+  const b=bucket(p);
+
+  $('#bNama').textContent=p.nama;
+  $('#bBadge').textContent='No. Peserta: '+p.no+' | '+(p.urut?'Urut Final: '+p.urut:'Urut Final: Belum Diacak');
+  $('#bMeta').textContent=[p.usia?p.usia+' tahun':'',p.jk,p.asal].filter(Boolean).join(' • ');
+
+  $('#s1t').textContent=p.laguSlow||'-';
+  $('#s1m').textContent=p.nadaSlow||'-';
+  $('#s2t').textContent=p.laguUp||'-';
+  $('#s2m').textContent=p.nadaUp||'-';
+
+  $('#tab1s').textContent=(p.laguSlow||'-')+' ('+(p.nadaSlow||'-')+')';
+  $('#tab2s').textContent=(p.laguUp||'-')+' ('+(p.nadaUp||'-')+')';
+
+  $('#catatan').value=b.catatan;
+  $('#catatan').disabled=statusSelesai(p)||sedangKirim;
+
+  $('#btnKirim').disabled=sedangKirim||
+    (isKostum()?!!p.sudah:laguSudah(p,song));
+
+  if(isKostum()){
+    setMsg('#msg',p.sudah
+      ?'Penilaian kostum finalis ini sudah terkirim.'
+      :'Isi penilaian kostum satu kali untuk finalis ini.');
+  }else{
+    setMsg('#msg',semuaLaguSelesai(p)
+      ?'Nilai kedua lagu finalis ini sudah terkirim.'
+      :laguSudah(p,song)
+        ?'Nilai lagu ini sudah terkirim.'
+        :'');
+  }
+
   tampilFoto(p);
 }
-async function tampilFoto(p) {
-  const box = $('#photo');
-  const pasang = f => { if (J && J.peserta[sel] === p) { box.textContent = ''; if (f) box.append(h('img', { src: f, alt: 'Foto ' + p.nama })); else box.textContent = 'Foto tidak tersedia'; } };
-  if (p.regId in fotoC) return pasang(fotoC[p.regId]);
-  box.textContent = 'Memuat foto…';
-  if (fotoMinta[p.regId]) return;
-  fotoMinta[p.regId] = true;
-  try {
-    const d = await call({ api: 'foto', ids: p.regId, juri: J.nama, pin: J.pin });
-    fotoC[p.regId] = (d.foto && d.foto[p.regId]) || '';
-  } catch (e) { fotoC[p.regId] = ''; }
+
+async function tampilFoto(p){
+  const box=$('#photo');
+
+  const pasang=f=>{
+    if(J&&J.peserta[sel]===p){
+      box.textContent='';
+      if(f)box.append(h('img',{src:f,alt:'Foto '+p.nama}));
+      else box.textContent='Foto tidak tersedia';
+    }
+  };
+
+  if(p.regId in fotoC)return pasang(fotoC[p.regId]);
+  box.textContent='Memuat foto…';
+
+  if(fotoMinta[p.regId])return;
+  fotoMinta[p.regId]=true;
+
+  try{
+    const d=await call({
+      api:'foto',
+      ids:p.regId,
+      juri:J.nama,
+      pin:J.pin
+    });
+    fotoC[p.regId]=(d.foto&&d.foto[p.regId])||'';
+  }catch(e){
+    fotoC[p.regId]='';
+  }
+
   pasang(fotoC[p.regId]);
 }
 
 /* INPUT NILAI */
-function weighted(arr) {
-  return arr.reduce((a, v, i) => {
-    const n = parseFloat(v);
-    return a + (n >= 1 && n <= 100 ? n * J.kriteria[i].bobot / 100 : 0);
-  }, 0);
+function weighted(arr){
+  return arr.reduce((a,v,i)=>{
+    const n=parseFloat(v);
+    return a+(n>=1&&n<=100?n*J.kriteria[i].bobot/100:0);
+  },0);
 }
-function calcW(v, bobot) { const n = parseFloat(v); return (n >= 1 && n <= 100 ? n * bobot / 100 : 0).toFixed(2); }
-function renderRows() {
-  const p = J.peserta[sel], b = bucket(p);
-  const arr = isKostum() ? b.kostum : (song === 1 ? b.l1 : b.l2);
-  const sudah = isKostum() ? p.sudah : laguSudah(p, song);
-  const desc = isKostum() ? DESC_KOSTUM : DESC_FINAL;
-  const body = $('#rows'); body.textContent = '';
-  J.kriteria.forEach((k, i) => {
-    const inp = h('input', { className: 'skor', type: 'number', min: 1, max: 100, step: 1, inputMode: 'numeric', value: arr[i], disabled: sudah });
-    const wv = h('span', { className: 'w', textContent: calcW(arr[i], k.bobot) });
-    inp.oninput = () => {
-      let c = inp.value.replace(/[^0-9]/g, '');
-      if (c !== '') c = String(Math.min(100, parseInt(c, 10)));
-      inp.value = c; arr[i] = c; wv.textContent = calcW(c, k.bobot); totals();
+
+function calcW(v,bobot){
+  const n=parseFloat(v);
+  return (n>=1&&n<=100?n*bobot/100:0).toFixed(2);
+}
+
+function renderRows(){
+  const p=J.peserta[sel];
+  if(!p)return;
+
+  const b=bucket(p);
+  const arr=isKostum()?b.kostum:(song===1?b.l1:b.l2);
+  const sudah=isKostum()?p.sudah:laguSudah(p,song);
+  const desc=isKostum()?DESC_KOSTUM:DESC_FINAL;
+  const body=$('#rows');
+
+  body.textContent='';
+
+  J.kriteria.forEach((k,i)=>{
+    const inp=h('input',{
+      className:'skor',
+      type:'number',
+      min:1,
+      max:100,
+      step:1,
+      inputMode:'numeric',
+      value:arr[i],
+      disabled:sudah||sedangKirim
+    });
+
+    const wv=h('span',{
+      className:'w',
+      textContent:calcW(arr[i],k.bobot)
+    });
+
+    inp.oninput=()=>{
+      let c=inp.value.replace(/[^0-9]/g,'');
+      if(c!=='')c=String(Math.min(100,parseInt(c,10)));
+
+      inp.value=c;
+      arr[i]=c;
+      wv.textContent=calcW(c,k.bobot);
+      totals();
     };
-    body.append(h('tr', {},
-      h('td', { className: 'n' }, h('b', { textContent: String(i + 1) })),
-      h('td', {}, h('b', { textContent: k.nama }), h('span', { className: 'desc', textContent: desc[i] || '' })),
-      h('td', { className: 'n' }, h('b', { textContent: k.bobot + '%' })),
-      h('td', { className: 'n' }, inp), h('td', { className: 'n' }, wv)
+
+    body.append(h('tr',{},
+      h('td',{className:'n'},h('b',{textContent:String(i+1)})),
+      h('td',{},
+        h('b',{textContent:k.nama}),
+        h('span',{className:'desc',textContent:desc[i]||''})
+      ),
+      h('td',{className:'n'},h('b',{textContent:k.bobot+'%'})),
+      h('td',{className:'n'},inp),
+      h('td',{className:'n'},wv)
     ));
   });
+
   totals();
 }
-function totals() {
-  const b = bucket(J.peserta[sel]);
-  if (isKostum()) {
-    $('.sum .box:nth-child(1) .k').textContent = 'Nilai Penilaian Kostum';
-    $('.sum .box:nth-child(2)').hidden = true;
-    $('.sum .box:nth-child(3) .k').textContent = 'Nilai Kostum Finalis';
-    const v = weighted(b.kostum);
-    $('#t1').textContent = v.toFixed(2); $('#t2').textContent = '—'; $('#tAkhir').textContent = v.toFixed(2);
-  } else {
-    $('.sum .box:nth-child(1) .k').textContent = 'Total Nilai Lagu 1 (Slow Beat)';
-    $('.sum .box:nth-child(2)').hidden = false;
-    $('.sum .box:nth-child(3) .k').textContent = 'Nilai Akhir Juri [ (Lagu 1 + Lagu 2) ÷ 2 ]';
-    const a = weighted(b.l1), c = weighted(b.l2);
-    $('#t1').textContent = a.toFixed(2); $('#t2').textContent = c.toFixed(2);
-    $('#tAkhir').textContent = ((a + c) / 2).toFixed(2);
+
+function totals(){
+  if(!J||!J.peserta[sel])return;
+
+  const b=bucket(J.peserta[sel]);
+
+  if(isKostum()){
+    $('.sum .box:nth-child(1) .k').textContent='Nilai Penilaian Kostum';
+    $('.sum .box:nth-child(2)').hidden=true;
+    $('.sum .box:nth-child(3) .k').textContent='Nilai Kostum Finalis';
+
+    const v=weighted(b.kostum);
+    $('#t1').textContent=v.toFixed(2);
+    $('#t2').textContent='—';
+    $('#tAkhir').textContent=v.toFixed(2);
+
+  }else{
+    $('.sum .box:nth-child(1) .k').textContent='Total Nilai Lagu 1 (Slow Beat)';
+    $('.sum .box:nth-child(2)').hidden=false;
+    $('.sum .box:nth-child(3) .k').textContent='Nilai Akhir Juri [ (Lagu 1 + Lagu 2) ÷ 2 ]';
+
+    const a=weighted(b.l1);
+    const c=weighted(b.l2);
+
+    $('#t1').textContent=a.toFixed(2);
+    $('#t2').textContent=c.toFixed(2);
+    $('#tAkhir').textContent=((a+c)/2).toFixed(2);
   }
 }
-function renderAll() { renderList(); renderProfile(); renderRows(); }
-function pilihLagu(n) { song = n; $('#tab1').classList.toggle('active', n === 1); $('#tab2').classList.toggle('active', n === 2); renderProfile(); renderRows(); }
-$('#tab1').onclick = () => pilihLagu(1);
-$('#tab2').onclick = () => pilihLagu(2);
-$('#catatan').oninput = () => { bucket(J.peserta[sel]).catatan = $('#catatan').value; };
+
+function renderAll(){
+  renderList();
+  renderProfile();
+  renderRows();
+}
+
+function pilihLagu(n){
+  if(sedangKirim)return;
+
+  const p=J.peserta[sel];
+  if(laguSudah(p,n)){
+    setMsg('#msg','Nilai lagu ini sudah terkirim dan tidak dapat diubah.');
+    return;
+  }
+
+  song=n;
+  $('#tab1').classList.toggle('active',n===1);
+  $('#tab2').classList.toggle('active',n===2);
+  renderProfile();
+  renderRows();
+}
+
+$('#tab1').onclick=()=>pilihLagu(1);
+$('#tab2').onclick=()=>pilihLagu(2);
+
+$('#catatan').oninput=()=>{
+  if(J&&J.peserta[sel]){
+    bucket(J.peserta[sel]).catatan=$('#catatan').value;
+  }
+};
+
+/* TAMPILAN SELESAI */
+function tampilSelesai(){
+  $('#list').textContent='';
+  $('#bNama').textContent='PENILAIAN SELESAI';
+  $('#bBadge').textContent='Seluruh finalis telah dinilai';
+  $('#bMeta').textContent='Terima kasih atas partisipasi dan profesionalisme Anda sebagai dewan juri.';
+  $('#photo').textContent='Selesai';
+  $('#s1t').textContent='-';
+  $('#s1m').textContent='-';
+  $('#s2t').textContent='-';
+  $('#s2m').textContent='-';
+  $('#rows').textContent='';
+  $('#catatan').value='';
+  $('#catatan').disabled=true;
+  $('#btnKirim').disabled=true;
+  $('#t1').textContent='—';
+  $('#t2').textContent='—';
+  $('#tAkhir').textContent='—';
+  setMsg('#msg','Seluruh penilaian telah selesai. Terima kasih.');
+}
 
 /* KIRIM NILAI */
-$('#btnKirim').onclick = async () => {
-  const p = J.peserta[sel], b = bucket(p);
-  const arr = isKostum() ? b.kostum : (song === 1 ? b.l1 : b.l2);
-  if (arr.some(v => v === '' || Number(v) < 1 || Number(v) > 100 || Number(v) % 1)) {
-    return setMsg('#msg', 'Isi semua kriteria dengan angka bulat 1–100 sebelum mengirim.', true);
+$('#btnKirim').onclick=async()=>{
+  if(sedangKirim||!J)return;
+
+  const p=J.peserta[sel];
+  if(!p)return;
+
+  const b=bucket(p);
+  const arr=isKostum()?b.kostum:(song===1?b.l1:b.l2);
+
+  if(arr.some(v=>v===''||Number(v)<1||Number(v)>100||Number(v)%1)){
+    return setMsg('#msg','Isi semua kriteria dengan angka bulat 1–100 sebelum mengirim.',true);
   }
-  if (isKostum() && p.sudah) return setMsg('#msg', 'Nilai kostum finalis ini sudah pernah dikirim.', true);
-  if (!isKostum() && laguSudah(p, song)) return setMsg('#msg', 'Nilai lagu ini sudah pernah dikirim.', true);
-  const nilai = weighted(arr).toFixed(2);
-  const label = isKostum() ? 'nilai kostum' : ('nilai Lagu ' + song);
-  if (!confirm('Kirim ' + label + ' ' + nilai + ' untuk ' + p.nama + '?\nNilai tidak bisa diubah setelah dikirim.')) return;
-  setMsg('#msg', 'Mengirim…'); $('#btnKirim').disabled = true;
-  try {
-    const d = await call({ api: 'submit', juri: J.nama, pin: J.pin, regId: p.regId,
-      lagu: isKostum() ? '1' : String(song), n: arr.join(','), catatan: b.catatan });
-    if (!d.ok) throw new Error(d.error || 'Gagal menyimpan nilai.');
-    if (isKostum()) p.sudah = true;
-    else {
-      if (!p.statusLagu) p.statusLagu = { lagu1: false, lagu2: false };
-      if (song === 1) p.statusLagu.lagu1 = true; else p.statusLagu.lagu2 = true;
-      p.sudah = !!(p.statusLagu.lagu1 && p.statusLagu.lagu2);
+
+  if(isKostum()&&p.sudah){
+    return setMsg('#msg','Nilai kostum finalis ini sudah pernah dikirim.',true);
+  }
+
+  if(!isKostum()&&laguSudah(p,song)){
+    return setMsg('#msg','Nilai lagu ini sudah pernah dikirim.',true);
+  }
+
+  const nilai=weighted(arr).toFixed(2);
+  const label=isKostum()?'nilai kostum':'nilai Lagu '+song;
+
+  if(!confirm('Kirim '+label+' '+nilai+' untuk '+p.nama+'?\nNilai tidak bisa diubah setelah dikirim.'))return;
+
+  sedangKirim=true;
+  $('#btnKirim').disabled=true;
+  $('#catatan').disabled=true;
+  setMsg('#msg','Mengirim nilai ke server…');
+
+  try{
+    const d=await call({
+      api:'submit',
+      juri:J.nama,
+      pin:J.pin,
+      regId:p.regId,
+      lagu:isKostum()?'1':String(song),
+      n:arr.join(','),
+      catatan:b.catatan
+    });
+
+    if(!d.ok)throw new Error(d.error||'Gagal menyimpan nilai.');
+
+    /* UPDATE STATUS SETELAH SERVER BERHASIL */
+    if(isKostum()){
+      p.sudah=true;
+    }else{
+      if(!p.statusLagu){
+        p.statusLagu={lagu1:false,lagu2:false};
+      }
+
+      if(song===1)p.statusLagu.lagu1=true;
+      else p.statusLagu.lagu2=true;
+
+      p.sudah=semuaLaguSelesai(p);
     }
-    renderAll();
-    setMsg('#msg', 'Terkirim: ' + label + ' ' + Number(d.nilai).toFixed(2) + ' untuk ' + p.nama + '.');
-  } catch (e) {
-    $('#btnKirim').disabled = false;
-    setMsg('#msg', e.message, true);
+
+    /* PINDAH OTOMATIS */
+    if(!isKostum()&&song===1&&!laguSudah(p,2)){
+      song=2;
+      sedangKirim=false;
+      renderAll();
+      setMsg('#msg','Lagu 1 berhasil dikirim ('+Number(d.nilai).toFixed(2)+'). Lanjutkan penilaian Lagu 2 untuk '+p.nama+'.');
+      return;
+    }
+
+    const namaSelesai=p.nama;
+    const indeksBerikutnya=cariFinalisBerikutnya();
+
+    if(indeksBerikutnya>=0){
+      sel=indeksBerikutnya;
+      song=isKostum()?1:(cariLaguBerikutnya(J.peserta[sel])||1);
+
+      sedangKirim=false;
+      renderAll();
+
+      setMsg('#msg',
+        'Nilai '+label+' untuk '+namaSelesai+' berhasil dikirim ('+
+        Number(d.nilai).toFixed(2)+'). Beralih ke '+J.peserta[sel].nama+'.'
+      );
+
+    }else{
+      sedangKirim=false;
+      renderList();
+      tampilSelesai();
+    }
+
+  }catch(e){
+    sedangKirim=false;
+    $('#btnKirim').disabled=false;
+    $('#catatan').disabled=false;
+    setMsg('#msg',e.message,true);
   }
 };
 </script>
