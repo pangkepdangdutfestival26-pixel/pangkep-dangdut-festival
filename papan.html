@@ -198,20 +198,32 @@ function hitungNaik(el, ke) {
   })(t0);
 }
 
-
 function isi(r, i, sorot) {
-  const lengkap = i.status === 'Lengkap' &&
+  // Penentu kelengkapan berdasarkan nilai dan peringkat,
+  // bukan berdasarkan properti status dari API.
+  const lengkap =
+    i.rank !== null &&
+    i.rank !== undefined &&
+    i.rank !== '' &&
     Number.isFinite(Number(i.rank)) &&
+    i.nilai !== null &&
+    i.nilai !== undefined &&
+    i.nilai !== '' &&
     Number.isFinite(Number(i.nilai));
 
-  r.className = 'row' + (
-    lengkap && i.rank <= 3 ? ' top top' + i.rank : ''
-  ) + (lengkap ? '' : ' pending');
+  const rank = lengkap ? Number(i.rank) : null;
+  const nilai = lengkap ? Number(i.nilai) : null;
 
-  r.querySelector('.rk').textContent = lengkap ? i.rank : '—';
-  r.querySelector('.nm').textContent = i.nama;
+  r.className = 'row' +
+    (lengkap && rank <= 3 ? ' top top' + rank : '') +
+    (lengkap ? '' : ' pending');
 
-  if (lengkap && i.rank <= sorot) {
+  r.querySelector('.rk').textContent =
+    lengkap ? rank : '—';
+
+  r.querySelector('.nm').textContent = i.nama || '';
+
+  if (lengkap && rank <= sorot) {
     r.querySelector('.nm').append(
       h('span', {
         className: 'lolos',
@@ -224,14 +236,14 @@ function isi(r, i, sorot) {
     (i.no ? 'Nomor ' + i.no : '') +
     (lengkap ? '' : ' • Menunggu Penilaian');
 
-  if (lengkap) {
-    r.querySelector('.bar i').style.width =
-      Math.max(0, Math.min(100, Number(i.nilai))) + '%';
+  const bar = r.querySelector('.bar i');
+  const sk = r.querySelector('.sk');
 
-    hitungNaik(r.querySelector('.sk'), Number(i.nilai));
+  if (lengkap) {
+    bar.style.width = Math.max(0, Math.min(100, nilai)) + '%';
+    hitungNaik(sk, nilai);
   } else {
-    r.querySelector('.bar i').style.width = '0%';
-    const sk = r.querySelector('.sk');
+    bar.style.width = '0%';
     sk.textContent = 'Menunggu';
     sk.dataset.v = '0';
   }
