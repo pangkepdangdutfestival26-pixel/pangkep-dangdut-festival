@@ -80,23 +80,6 @@ body.final .bar i{background:linear-gradient(90deg,var(--gold2),#fff3b0)}
 .top2{border-color:var(--silver)}.top2 .rk{color:var(--silver)}.top2 .ph{border-color:var(--silver)}.top2 .sk{color:var(--silver)}
 .top3{border-color:var(--bronze)}.top3 .rk{color:var(--bronze)}.top3 .ph{border-color:var(--bronze)}.top3 .sk{color:var(--bronze)}
 
-/* Peserta yang masih menunggu penilaian */
-.row.pending {
-  border-style: dashed;
-  border-color: #ffffff35;
-  background: #ffffff09;
-}
-.row.pending .rk {
-  color: #b9a8d8;
-}
-.row.pending .sk {
-  color: #b9a8d8;
-  font: 800 14px var(--fb);
-  min-width: 112px;
-}
-.row.pending .no {
-  color: #ffc83d;
-}
 .sw{display:flex;gap:8px;justify-content:center;margin-top:14px}
 .sw button{font:700 13px var(--fb);color:var(--mut);background:#ffffff10;border:1px solid #ffffff2a;border-radius:99px;padding:7px 18px;cursor:pointer}
 .sw button:hover{background:#ffffff1f}
@@ -202,40 +185,10 @@ function isi(r, i, sorot) {
   r.className = 'row' + (i.rank <= 3 ? ' top top' + i.rank : '');
   r.querySelector('.rk').textContent = i.rank;
   r.querySelector('.nm').textContent = i.nama;
-
-  if (i.rank <= sorot) {
-    r.querySelector('.nm').append(
-      h('span', {
-        className: 'lolos',
-        textContent: tahap === 'final' ? 'Juara' : 'Lolos'
-      })
-    );
-  }
-
+  if (i.rank <= sorot) r.querySelector('.nm').append(h('span', { className: 'lolos', textContent: tahap === 'final' ? 'Juara' : 'Lolos' }));
   r.querySelector('.no').textContent = i.no ? 'Nomor ' + i.no : '';
-  r.querySelector('.bar i').style.width =
-    Math.max(0, Math.min(100, i.nilai)) + '%';
-
+  r.querySelector('.bar i').style.width = Math.max(0, Math.min(100, i.nilai)) + '%';
   hitungNaik(r.querySelector('.sk'), i.nilai);
-  pasangFoto(r, i.regId, i.nama);
-}
-
-  r.querySelector('.no').textContent =
-    (i.no ? 'Nomor ' + i.no : '') +
-    (lengkap ? '' : ' • Menunggu Penilaian');
-
-  const bar = r.querySelector('.bar i');
-  const sk = r.querySelector('.sk');
-
-  if (lengkap) {
-    bar.style.width = Math.max(0, Math.min(100, nilai)) + '%';
-    hitungNaik(sk, nilai);
-  } else {
-    bar.style.width = '0%';
-    sk.textContent = 'Menunggu';
-    sk.dataset.v = '0';
-  }
-
   pasangFoto(r, i.regId, i.nama);
 }
 
@@ -282,12 +235,8 @@ function tampil(d, g, lama) {
   });
 
   $('#dot').className = 'dot';
- $('#stat').textContent = lama
-  ? 'Menampilkan data tersimpan, memperbarui…'
-  : (d.peserta || d.items.length) + ' peserta ditampilkan • ' +
-    d.total + ' penilaian lengkap • ' +
-    d.menunggu + ' menunggu penilaian. Diperbarui ' +
-    new Date().toLocaleTimeString('id-ID');
+  $('#stat').textContent = lama ? 'Menampilkan data tersimpan, memperbarui…' :
+    d.total + ' peserta sudah dinilai lengkap, ' + d.menunggu + ' menunggu. Diperbarui ' + new Date().toLocaleTimeString('id-ID');
   if (!lama) ls.set('papan_' + tahap, d);
   ambilFoto(d.items, g);
 }
