@@ -189,38 +189,26 @@ async function rekap(t){try{const d=await call('berkasRekap',TOKEN,t,$('#pin').v
 async function masuk(){try{const r=await call('adminLogin',$('#pw').value);if(!r.ok)throw new Error(r.error);TOKEN=r.token;const d=await call('berkasMuat',TOKEN);if(d.state)S=JSON.parse(d.state);S.cap=S.cap||{};S.foto=[];FOLDER=d.folder;VD=d.video;if(!S.v.hasil)S.v.hasil='Jumlah pendaftar: '+d.peserta+' orang.';$('#login').hidden=true;$('header').hidden=$('main').hidden=false;form();media();tab('form');for(const f of d.foto){try{alertBox('Memuat '+f.name);S.foto.push({...await kecil(await call('berkasFoto',TOKEN,f.id)),id:f.id,cap:S.cap[f.id]??''})}catch(e){alertBox('Foto tidak terbaca: '+f.name)}}media();alertBox('Semua foto dimuat')}catch(e){$('#login').append(' '+e.message)}}
 </script><style>
 @page{size:A4 portrait;margin:1.5cm 1.8cm 1.8cm}
-
-/* Kop dan judul berulang di tiap halaman */
-.paper .hal>*>tr>td{border:0;padding:0}
 .hal>thead{display:table-header-group;break-inside:avoid}
 .hal img.kop{display:block;width:100%;margin:0 0 3mm}
 .paper .hal h2{margin:0 0 4mm}
 .paper h3{font-size:12pt;break-after:avoid}
-.paper table:not(.hal) tr{break-inside:avoid}.hasil-laporan{line-height:1.5}.hasil-laporan p{margin:0 0 10px}
-
-/* Tabel realisasi */
+.paper table:not(.hal) tr{break-inside:avoid}
+.hasil-laporan{line-height:1.5}.hasil-laporan p{margin:0 0 10px}
 .paper table.lap{font-size:9pt;line-height:1.25}
 .lap th{text-align:center;vertical-align:middle}
 .lap .a{text-align:right;white-space:nowrap}
 .lap .kel th{text-align:left;background:#e8e8e8}
 .lap .sub td{font-weight:bold}
-
-/* Pengaturan foto */
 .ph{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .kf{display:flex;flex-direction:column;gap:8px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:8px}
 .ph .kf img{width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:4px}
 .kf label{margin:0;font-size:13px}
-.kf textarea,.kf select{width:100%;display:block}
-.kf textarea{resize:vertical}
-
-@media print{
- *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
- .paper:last-child{break-after:auto}
-}
+.kf textarea,.kf select{width:100%;display:block;resize:vertical}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 
 <script>
-/* Kelompok HPS: AKHIR = batas urutan baris R untuk tiap kelompok */
 const KEL=['Tenaga pelaksana','Pengisi acara dan juri','Transportasi','Konsumsi','Panggung, suara, cahaya, dan LED','Dekorasi, atribut, dan kaos','Publikasi dan administrasi','Lain-lain'];
 const AKHIR=[6,10,12,14,20,25,27];
 
@@ -241,28 +229,6 @@ function tabelForm(){
     <label>Kelompok HPS<select data-x="${i},g">${KEL.map((k,j)=>`<option value="${j}" ${+x.g===j?'selected':''}>${k}</option>`).join('')}</select></label>
     <div class="kol">${f(x,i,'rp','Nilai HPS (Rp)',1)}${f(x,i,'v','Volume',1)}${f(x,i,'s','Satuan')}${f(x,i,'h','Harga satuan (Rp)',1)}${f(x,i,'k','No. bukti')}</div>
     <button data-rm="${i}">Hapus baris</button></div>`).join('')+'<button id="tambah">Tambah baris</button><p id="tot" class="warn"></p>';
-}
-
-function tabelLap(){
-  const uang=n=>n<0?'('+rp(-n)+')':rp(n);
-  const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0), hps=x=>+x.rp||0;
-  let no=0, huruf=0;
-  const isi=KEL.map((nama,g)=>{
-    const a=baris().filter(x=>+x.g===g);
-    if(!a.length) return '';
-    const H=sum(a,hps), J=sum(a,jml), abjad=String.fromCharCode(65+huruf++);
-    return `<tr class="kel" style="break-after:avoid"><th colspan="8">${abjad}. ${nama}</th></tr>`+
-      a.map(x=>`<tr><td>${++no}</td><td>${esc(x.n)}</td><td>${esc(x.v||0)} ${esc(x.s)}</td><td class="a">${rp(x.h)}</td><td class="a">${rp(hps(x))}</td><td class="a">${rp(jml(x))}</td><td class="a">${uang(hps(x)-jml(x))}</td><td>${esc(x.k)}</td></tr>`).join('')+
-      `<tr class="sub"><td colspan="4">Subtotal ${abjad}</td><td class="a">${rp(H)}</td><td class="a">${rp(J)}</td><td class="a">${uang(H-J)}</td><td></td></tr>`;
-  }).join('');
-  const H=sum(baris(),hps), J=belanja();
-  return `<h3>Realisasi belanja berdasarkan HPS</h3>
-  <table class="lap"><thead><tr><th>No</th><th>Uraian</th><th>Volume</th><th>Harga satuan</th><th>Nilai HPS</th><th>Realisasi</th><th>Selisih</th><th>Bukti</th></tr></thead>
-  <tbody>${isi}
-  <tr class="sub"><td colspan="4">Total</td><td class="a">${rp(H)}</td><td class="a">${rp(J)}</td><td class="a">${uang(H-J)}</td><td></td></tr>
-  <tr><td colspan="5">Nilai SP sebelum PPN</td><td class="a">${rp(dpp())}</td><td colspan="2"></td></tr>
-  <tr><td colspan="5">Selisih SP dengan realisasi</td><td class="a">${uang(dpp()-J)}</td><td colspan="2"></td></tr>
-  </tbody></table>`;
 }
 
 function media(){
@@ -287,4 +253,64 @@ document.addEventListener('change',e=>{
   save();
 });
 
+/* Perbaikan: perataan dan spasi uraian sekarang ikut tercetak */
+function bersihHtml(input){
+  const doc=new DOMParser().parseFromString(String(input||''),'text/html');
+  const izin=['P','DIV','BR','B','STRONG','I','EM','U','UL','OL','LI','H3','H4','BLOCKQUOTE','SPAN','FONT'];
+  [...doc.body.querySelectorAll('*')].reverse().forEach(el=>{
+    if(['SCRIPT','STYLE'].includes(el.tagName)) return el.remove();
+    if(!izin.includes(el.tagName)) return el.replaceWith(...el.childNodes);
+    const css=['text-align','line-height','margin-bottom','font-size']
+      .map(k=>[k,el.style.getPropertyValue(k)]).filter(x=>x[1]).map(x=>x.join(':')).join(';');
+    [...el.attributes].forEach(a=>{ if(!['size','align'].includes(a.name)) el.removeAttribute(a.name); });
+    if(css) el.setAttribute('style',css);
+  });
+  return doc.body.innerHTML;
+}
+
+/* Pisahkan uraian, realisasi, dan dokumentasi ke halaman masing-masing */
+function pisahHalaman(){
+  const lap=[...document.querySelectorAll('#out .paper')]
+    .find(p=>p.querySelector(':scope>h2')?.textContent==='LAPORAN PELAKSANAAN KEGIATAN');
+  if(!lap) return;
+  const anak=[...lap.children];
+  const kepala=anak.slice(0,anak.indexOf(lap.querySelector(':scope>h2'))+1);
+  const h3=t=>anak.find(n=>n.tagName==='H3'&&n.textContent===t);
+  const info=lap.querySelector(':scope>table.n'), ttd=lap.querySelector(':scope>.ttd');
+  const foto=h3('Dokumentasi foto'), video=h3('Dokumentasi video');
+  const halaman=(judul,isi)=>{
+    const p=document.createElement('div');
+    p.className='paper';
+    p.append(...kepala.map(n=>n.cloneNode(true)));
+    p.querySelector('h2').textContent=judul;
+    p.append(info.cloneNode(true),...isi);
+    return p;
+  };
+  const dokumentasi=anak.slice(anak.indexOf(foto)+1,anak.indexOf(ttd));
+  if(video.nextElementSibling===ttd){ dokumentasi.splice(dokumentasi.indexOf(video),1); video.remove(); }
+  else video.textContent='Tautan video';
+  const realisasi=halaman('LAPORAN REALISASI BELANJA',[lap.querySelector(':scope>table.lap'),ttd.cloneNode(true)]);
+  lap.after(realisasi, halaman('DOKUMENTASI KEGIATAN',dokumentasi));
+  h3('Realisasi belanja')?.remove();
+  foto.remove();
+}
+
+/* Kop dan judul diulang jika satu dokumen lebih dari satu halaman */
+function ulangKop(){
+  document.querySelectorAll('#out .paper').forEach(p=>{
+    const h2=p.querySelector(':scope>h2');
+    if(!h2) return;
+    const t=document.createElement('table');
+    t.className='hal';
+    const atas=t.createTHead().insertRow().insertCell();
+    const isi=t.createTBody().insertRow().insertCell();
+    atas.style.cssText=isi.style.cssText='border:0;padding:0';
+    while(h2.parentNode===p) atas.append(p.firstChild);
+    isi.append(...p.childNodes);
+    p.append(t);
+  });
+}
+
+const dokLama=dok;
+dok=function(){ dokLama(); pisahHalaman(); ulangKop(); };
 </script></body></html>
