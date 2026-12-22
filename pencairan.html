@@ -103,7 +103,22 @@ const jml=x=>(+x.v||0)*(+x.h||0),belanja=()=>baris().reduce((a,x)=>a+jml(x),0),d
 function total(){const t=belanja(),d=dpp()-t,e=$('#tot');if(e)e.innerHTML=`Total belanja: <b>${rp(t)}</b><br>Nilai SP sebelum PPN: ${rp(dpp())}<br>${d<0?'Belanja melebihi SP':'Selisih (sisa)'}: <b>${rp(Math.abs(d))}</b>`}
 function tabelForm(){const f=(x,i,k,l,t)=>`<label>${l}<input ${t?'type="number" min="0" step="any"':''} data-x="${i},${k}" value="${esc(x[k])}"></label>`;
 return baris().map((x,i)=>`<div class="brs">${f(x,i,'n','Uraian')}<div class="kol">${f(x,i,'v','Volume',1)}${f(x,i,'s','Satuan')}${f(x,i,'h','Harga satuan (Rp)',1)}${f(x,i,'k','No. bukti')}</div><button data-rm="${i}">Hapus baris</button></div>`).join('')+'<button id="tambah">Tambah baris</button><p id="tot" class="warn"></p>'}
-function tabelLap(){const t=belanja(),d=dpp()-t;return`<table><tr><th>Uraian</th><th>Volume</th><th>Harga satuan</th><th>Jumlah</th><th>Bukti</th></tr>${baris().map(x=>`<tr><td>${esc(x.n)}</td><td>${esc(x.v||0)} ${esc(x.s)}</td><td>${rp(x.h)}</td><td>${rp(jml(x))}</td><td>${esc(x.k)}</td></tr>`).join('')}<tr><th colspan="3">Total belanja</th><th>${rp(t)}</th><th></th></tr><tr><td colspan="3">Nilai SP sebelum PPN</td><td>${rp(dpp())}</td><td></td></tr><tr><td colspan="3">${d<0?'Kelebihan belanja':'Selisih'}</td><td>${rp(Math.abs(d))}</td><td></td></tr></table>`}
+function tabelLap(){
+  let no=0, huruf=0;
+  const isi=KEL.map((nama,g)=>{
+    const a=baris().filter(x=>+x.g===g);
+    if(!a.length) return '';
+    const abjad=String.fromCharCode(65+huruf++), sub=a.reduce((t,x)=>t+jml(x),0);
+    return `<tr class="kel" style="break-after:avoid"><th colspan="6">${abjad}. ${nama}</th></tr>`+
+      a.map(x=>`<tr><td>${++no}</td><td>${esc(x.n)}</td><td>${esc(x.v||0)} ${esc(x.s)}</td><td class="a">${rp(x.h)}</td><td class="a">${rp(jml(x))}</td><td>${esc(x.k)}</td></tr>`).join('')+
+      `<tr class="sub"><td colspan="4">Subtotal ${abjad}</td><td class="a">${rp(sub)}</td><td></td></tr>`;
+  }).join('');
+  return `<h3>Realisasi belanja</h3>
+  <table class="lap"><thead><tr><th>No</th><th>Uraian</th><th>Volume</th><th>Harga satuan</th><th>Jumlah</th><th>Bukti</th></tr></thead>
+  <tbody>${isi}
+  <tr class="sub"><td colspan="4">Total realisasi</td><td class="a">${rp(belanja())}</td><td></td></tr>
+  </tbody></table>`;
+}
 const honor=()=>S.honor||(S.honor=[]),angka=x=>+x||0;
 function totalHonor(){const e=$('#th-tot');if(e)e.textContent='Total honor: '+rp(honor().reduce((a,x)=>a+angka(x.h),0))}
 let KTP={},cetakKTP=false;try{KTP=JSON.parse(localStorage.getItem('ktp')||'{}')}catch(e){}
@@ -118,4 +133,120 @@ return page('TANDA TERIMA HONOR',`<p>Kegiatan: ${esc(S.v.paket)}<br>Surat Pesana
 function galeri(){let no=0;return[false,true].map(p=>{const a=S.foto.filter(f=>!!f.p===p&&!lampiran().includes(f));return a.length?`<div class="gal${p?' p':''}">${a.map(f=>`<figure><img src="${f.src}" alt=""><figcaption>Foto ${++no}. ${esc(f.cap)}</figcaption></figure>`).join('')}</div>`:''}).join('')}
 async function rekap(t){try{const d=await call('berkasRekap',TOKEN,t,$('#pin').value.trim());if(!d.ok)throw new Error(d.error);S.v.hasil+=`\n\nHasil ${t==='final'?'Grand Final':'Audisi'} (${d.items.length} peserta dinilai lengkap):\n`+d.items.slice(0,d.sorot).map(x=>x.rank+'. '+x.nama+' ('+(+x.nilai).toFixed(2)+')').join('\n');save();form()}catch(e){alertBox('Gagal menarik hasil: '+e.message)}}
 async function masuk(){try{const r=await call('adminLogin',$('#pw').value);if(!r.ok)throw new Error(r.error);TOKEN=r.token;const d=await call('berkasMuat',TOKEN);if(d.state)S=JSON.parse(d.state);S.cap=S.cap||{};S.foto=[];FOLDER=d.folder;VD=d.video;if(!S.v.hasil)S.v.hasil='Jumlah pendaftar: '+d.peserta+' orang.';$('#login').hidden=true;$('header').hidden=$('main').hidden=false;form();media();tab('form');for(const f of d.foto){try{alertBox('Memuat '+f.name);S.foto.push({...await kecil(await call('berkasFoto',TOKEN,f.id)),id:f.id,cap:S.cap[f.id]??''})}catch(e){alertBox('Foto tidak terbaca: '+f.name)}}media();alertBox('Semua foto dimuat')}catch(e){$('#login').append(' '+e.message)}}
+</script><style>
+@page{size:A4 portrait;margin:1cm 2.5cm 2cm}
+
+/* Kop dan judul berulang di tiap halaman */
+.paper .hal>*>tr>td{border:0;padding:0}
+.hal>thead{display:table-header-group;break-inside:avoid}
+.hal img.kop{display:block;width:100%;margin:0 0 3mm}
+.paper .hal h2{margin:0 0 4mm}
+.paper h3{font-size:12pt;break-after:avoid}
+.paper table:not(.hal) tr{break-inside:avoid}
+
+/* Tabel realisasi */
+.paper table.lap{font-size:9pt;line-height:1.25}
+.lap th{text-align:center;vertical-align:middle}
+.lap .a{text-align:right;white-space:nowrap}
+.lap .kel th{text-align:left;background:#e8e8e8}
+.lap .sub td{font-weight:bold}
+
+/* Pengaturan foto */
+.ph{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.kf{display:flex;flex-direction:column;gap:8px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.ph .kf img{width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:4px}
+.kf label{margin:0;font-size:13px}
+.kf textarea,.kf select{width:100%;display:block}
+.kf textarea{resize:vertical}
+
+@media print{
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .paper:last-child{break-after:auto}
+}
+</style>
+
+<script>
+/* Kelompok HPS: AKHIR = batas urutan baris R untuk tiap kelompok */
+const KEL=['Tenaga pelaksana','Pengisi acara dan juri','Transportasi','Konsumsi','Panggung, suara, cahaya, dan LED','Dekorasi, atribut, dan kaos','Publikasi dan administrasi','Lain-lain'];
+const AKHIR=[6,10,12,14,20,25,27];
+
+function baris(){
+  if(!S.rows) S.rows=R.map(([n,rc],i)=>({n,rc,rp:HPS[i],v:parseFloat(S.real?.[i])||'',s:rc.replace(/^[\d.]+ /,''),h:'',k:''}));
+  S.rows.forEach(x=>{
+    if(x.g!==undefined) return;
+    const i=R.findIndex(r=>r[0]===x.n);
+    x.g=i<0?KEL.length-1:AKHIR.findIndex(b=>i<b);
+    if(!+x.rp && i>=0) x.rp=HPS[i];
+  });
+  return S.rows;
+}
+
+function tabelForm(){
+  const f=(x,i,k,l,t)=>`<label>${l}<input ${t?'type="number" min="0" step="any"':''} data-x="${i},${k}" value="${esc(x[k])}"></label>`;
+  return baris().map((x,i)=>`<div class="brs">${f(x,i,'n','Uraian')}
+    <label>Kelompok HPS<select data-x="${i},g">${KEL.map((k,j)=>`<option value="${j}" ${+x.g===j?'selected':''}>${k}</option>`).join('')}</select></label>
+    <div class="kol">${f(x,i,'rp','Nilai HPS (Rp)',1)}${f(x,i,'v','Volume',1)}${f(x,i,'s','Satuan')}${f(x,i,'h','Harga satuan (Rp)',1)}${f(x,i,'k','No. bukti')}</div>
+    <button data-rm="${i}">Hapus baris</button></div>`).join('')+'<button id="tambah">Tambah baris</button><p id="tot" class="warn"></p>';
+}
+
+function tabelLap(){
+  const uang=n=>n<0?'('+rp(-n)+')':rp(n);
+  const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0), hps=x=>+x.rp||0;
+  let no=0, huruf=0;
+  const isi=KEL.map((nama,g)=>{
+    const a=baris().filter(x=>+x.g===g);
+    if(!a.length) return '';
+    const H=sum(a,hps), J=sum(a,jml), abjad=String.fromCharCode(65+huruf++);
+    return `<tr class="kel" style="break-after:avoid"><th colspan="8">${abjad}. ${nama}</th></tr>`+
+      a.map(x=>`<tr><td>${++no}</td><td>${esc(x.n)}</td><td>${esc(x.v||0)} ${esc(x.s)}</td><td class="a">${rp(x.h)}</td><td class="a">${rp(hps(x))}</td><td class="a">${rp(jml(x))}</td><td class="a">${uang(hps(x)-jml(x))}</td><td>${esc(x.k)}</td></tr>`).join('')+
+      `<tr class="sub"><td colspan="4">Subtotal ${abjad}</td><td class="a">${rp(H)}</td><td class="a">${rp(J)}</td><td class="a">${uang(H-J)}</td><td></td></tr>`;
+  }).join('');
+  const H=sum(baris(),hps), J=belanja();
+  return `<h3>Realisasi belanja berdasarkan HPS</h3>
+  <table class="lap"><thead><tr><th>No</th><th>Uraian</th><th>Volume</th><th>Harga satuan</th><th>Nilai HPS</th><th>Realisasi</th><th>Selisih</th><th>Bukti</th></tr></thead>
+  <tbody>${isi}
+  <tr class="sub"><td colspan="4">Total</td><td class="a">${rp(H)}</td><td class="a">${rp(J)}</td><td class="a">${uang(H-J)}</td><td></td></tr>
+  <tr><td colspan="5">Nilai SP sebelum PPN</td><td class="a">${rp(dpp())}</td><td colspan="2"></td></tr>
+  <tr><td colspan="5">Selisih SP dengan realisasi</td><td class="a">${uang(dpp()-J)}</td><td colspan="2"></td></tr>
+  </tbody></table>`;
+}
+
+function media(){
+  $('#foto').innerHTML=`<label>Tambah foto (bisa banyak sekaligus)<input type="file" accept="image/*" multiple id="up"></label>
+  <div class="ph">${S.foto.map((f,i)=>`<div class="kf">
+    <img src="${f.src}" alt="">
+    <label>Keterangan dan tanggal<textarea rows="2" data-c="${i}">${esc(f.cap)}</textarea></label>
+    <label>Posisi di cetakan<select data-pos="${esc(f.id)}">
+      <option value="0">Galeri dokumentasi</option>
+      <option value="1" ${S.lamp?.[f.id]?'selected':''}>Lampiran (satu halaman)</option></select></label>
+    <button data-del="foto,${i}">Hapus foto</button></div>`).join('')}</div>
+  <p><a href="${esc(FOLDER)}" target="_blank">Buka folder Drive dokumentasi</a></p>
+  <h3>Link video</h3><label>Judul<input id="vj"></label><label>Link (Google Drive / YouTube)<input id="vu" type="url"></label><button id="va">Tambah link</button>
+  ${S.video.map((v,i)=>`<p><a href="${esc(v.u)}" target="_blank" rel="noopener">${esc(v.j)}</a> <button data-del="video,${i}">Hapus link</button></p>`).join('')}`;
+}
+
+document.addEventListener('change',e=>{
+  const id=e.target.dataset.pos;
+  if(!id) return;
+  S.lamp=S.lamp||{};
+  S.lamp[id]=e.target.value==='1';
+  save();
+});
+
+/* Pindahkan kop dan judul ke header tabel agar terulang di tiap halaman */
+const dokLama=dok;
+dok=function(){
+  dokLama();
+  document.querySelectorAll('#out .paper').forEach(p=>{
+    const h2=p.querySelector(':scope>h2');
+    if(!h2) return;
+    const t=document.createElement('table');
+    t.className='hal';
+    const atas=t.createTHead().insertRow().insertCell();
+    const isi=t.createTBody().insertRow().insertCell();
+    while(h2.parentNode===p) atas.append(p.firstChild);
+    isi.append(...p.childNodes);
+    p.append(t);
+  });
+};
 </script></body></html>
