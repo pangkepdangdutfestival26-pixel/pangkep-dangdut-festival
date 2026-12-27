@@ -87,7 +87,7 @@ body{overflow-x:clip;-webkit-overflow-scrolling:touch}
   #msg,.app-modal-backdrop,.acc-toolbar{display:none!important}
 }
 </style></head><body>
-<div id="login" style="max-width:360px;margin:30px auto;padding:12px"><label>Password admin<input id="pw" type="password"></label><button id="masuk">Masuk</button></div><header hidden><h1>Berkas pencairan kegiatan</h1><nav></nav></header>
+<div id="login" style="max-width:360px;margin:30px auto;padding:12px"><label>Password admin<input id="pw" type="password"></label><button id="masuk">Masuk</button><div id="login-err" class="warn" role="alert" hidden></div></div><header hidden><h1>Berkas pencairan kegiatan</h1><nav></nav></header>
 <main hidden><section id="form"></section><section id="foto" hidden></section><section id="dok" hidden><div id="cek"></div><div id="out"></div></section></main>
 <div id="app-modal-backdrop" class="app-modal-backdrop" hidden role="dialog" aria-modal="true"><div class="app-modal" id="app-modal"></div></div>
 <script>
@@ -228,7 +228,7 @@ document.addEventListener('change',e=>{
   if(e.target.hasAttribute('data-modehonor')){S.modeHonor=e.target.value;hitungHonor();save();form();return}
   if(e.target.hasAttribute('data-cetakktp')){S.ktpCetak=e.target.checked;save();if(!$('#dok').hidden)dok();else form();return}
 });
-document.addEventListener('change',async e=>{if(e.target.dataset.ktp){const u=URL.createObjectURL(e.target.files[0]);try{const i=new Image();i.src=u;await i.decode();const k=Math.min(1,800/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);KTP[e.target.dataset.ktp]=c.toDataURL('image/jpeg',.75);simpanKTP();save();form()}catch(x){alertBox('Foto KTP tidak terbaca. Pakai JPG atau PNG.')}URL.revokeObjectURL(u);return}if(e.target.dataset.l){S.lamp=S.lamp||{};S.lamp[e.target.dataset.l]=e.target.checked;save();return}if(e.target.id!=='up')return;for(const f of [...e.target.files]){const u=URL.createObjectURL(f);try{alertBox('Mengunggah '+f.name);const g=await kecil(u),r=await call('berkasUpload',TOKEN,g.src,f.name.replace(/\.\w+$/,'')+'.jpg');S.foto.push({...g,id:r.id,cap:''});alertBox('Terunggah '+f.name)}catch(x){alertBox('Gagal: '+f.name+'. Pakai JPG atau PNG, lalu cek koneksi.')}URL.revokeObjectURL(u)}media()});
+document.addEventListener('change',async e=>{if(e.target.dataset.ktp){const inp=e.target,file=inp.files?.[0];if(!file)return;const u=URL.createObjectURL(file);try{const i=new Image();i.src=u;await i.decode();const k=Math.min(1,800/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);KTP[e.target.dataset.ktp]=c.toDataURL('image/jpeg',.75);simpanKTP();save();form()}catch(x){alertBox('Foto KTP tidak terbaca. Pakai JPG atau PNG.')}finally{URL.revokeObjectURL(u);inp.value=''}return}if(e.target.dataset.l){S.lamp=S.lamp||{};S.lamp[e.target.dataset.l]=e.target.checked;save();return}if(e.target.id!=='up')return;const up=e.target,files=[...(up.files||[])];if(!files.length)return;up.value='';for(const f of files){const u=URL.createObjectURL(f);try{alertBox('Mengunggah '+f.name);const g=await kecil(u),r=await call('berkasUpload',TOKEN,g.src,f.name.replace(/\.\w+$/,'')+'.jpg');S.foto.push({...g,id:r.id,cap:''});alertBox('Terunggah '+f.name)}catch(x){alertBox('Gagal: '+f.name+'. Pakai JPG atau PNG, lalu cek koneksi.')}URL.revokeObjectURL(u)}media()});
 let honorDragIndex=null;
 document.addEventListener('dragstart',e=>{const h=e.target.closest('[data-drag-honor]');if(!h)return;honorDragIndex=Number(h.dataset.dragHonor);e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(honorDragIndex));h.closest('[data-honor-row]').classList.add('dragging')});
 document.addEventListener('dragover',e=>{const row=e.target.closest('[data-honor-row]');if(!row||honorDragIndex===null)return;e.preventDefault();e.dataTransfer.dropEffect='move'});
@@ -357,8 +357,6 @@ const GRUP_BUKTI={
  'Lain-lain':['Lain-lain']
 };
 const KAT_BUKTI=Object.values(GRUP_BUKTI).flat();
-function opsiKategori(k){return Object.entries(GRUP_BUKTI).map(([g,a])=>`<optgroup label=\"${esc(g)}\">${a.map(v=>`<option value=\"${esc(v)}\" ${k===v?'selected':''}>${esc(v)}</option>`).join('')}</optgroup>`).join('')}
-function tombolKategori(){return Object.entries(GRUP_BUKTI).map(([g,a])=>`<div class=\"brs\"><b>${esc(g)}</b><div class=\"kol\">${a.map(v=>`<button type=\"button\" data-preset=\"${esc(v)}\">+ ${esc(v)}</button>`).join('')}</div></div>`).join('')}
 const buktiLain=()=>S.buktiLain||(S.buktiLain=[]);
 function tambahBuktiLain(preset){
  const gladi=String(preset||'').startsWith('Paket Gladi');
@@ -406,8 +404,8 @@ function printTabShell(){return `<!doctype html><html lang="id"><head><meta char
 </style></head><body><div class="toolbar"><strong>Berkas Pencairan · Cek & Cetak</strong><div><button class="secondary" id="refresh">↻ Perbarui dari aplikasi utama</button> <button id="print">Cetak / Simpan PDF</button></div></div><div class="wrap"><div class="check" id="cek"></div><div id="out"></div></div><script>document.getElementById('refresh').addEventListener('click',()=>{if(window.opener)window.opener.postMessage({type:'berkas-print-refresh'},'*')});document.getElementById('print').addEventListener('click',()=>window.print());<\/script></body></html>`}
 function syncPrintTab(){if(!printWindow||printWindow.closed)return;try{const c=printWindow.document.getElementById('cek'),o=printWindow.document.getElementById('out');if(c&&o){c.innerHTML=$('#cek').innerHTML;o.innerHTML=$('#out').innerHTML}}catch(e){}}
 function openPrintTab(){if(printWindow&&!printWindow.closed){printWindow.focus();dok();syncPrintTab();return}const w=window.open('about:blank','berkasPencairanCetak');if(!w){alertBox('Tab baru diblokir browser. Izinkan pop-up untuk aplikasi ini.');return}printWindow=w;w.document.open();w.document.write(printTabShell());w.document.close();dok();syncPrintTab();w.focus()}
-window.addEventListener('message',e=>{if(e.source===printWindow&&e.data&&e.data.type==='berkas-print-refresh'){dok();syncPrintTab()}});
-async function masuk(){try{const r=await call('adminLogin',$('#pw').value);if(!r.ok)throw new Error(r.error);TOKEN=r.token;const d=await call('berkasMuat',TOKEN);if(d.state)S=JSON.parse(d.state);S.cap=S.cap||{};S.foto=[];FOLDER=d.folder;VD=d.video;if(!S.v.hasil)S.v.hasil='Jumlah pendaftar: '+d.peserta+' orang.';$('#login').hidden=true;$('header').hidden=$('main').hidden=false;form();media();tab('form');for(const f of d.foto){try{alertBox('Memuat '+f.name);S.foto.push({...await kecil(await call('berkasFoto',TOKEN,f.id)),id:f.id,cap:S.cap[f.id]??''})}catch(e){alertBox('Foto tidak terbaca: '+f.name)}}media();alertBox('Semua foto dimuat')}catch(e){$('#login').append(' '+e.message)}}
+window.addEventListener('message',e=>{const asal=e.origin===window.location.origin||e.origin==='null'||e.origin==='';if(asal&&e.source===printWindow&&e.data&&e.data.type==='berkas-print-refresh'){dok();syncPrintTab()}});
+async function masuk(){const err=$('#login-err');err.hidden=true;try{const r=await call('adminLogin',$('#pw').value);if(!r.ok)throw new Error(r.error);TOKEN=r.token;const d=await call('berkasMuat',TOKEN);if(d.state)S=JSON.parse(d.state);S.cap=S.cap||{};S.foto=[];FOLDER=d.folder;VD=d.video;if(!S.v.hasil)S.v.hasil='Jumlah pendaftar: '+d.peserta+' orang.';$('#login').hidden=true;$('header').hidden=$('main').hidden=false;form();media();tab('form');for(const f of d.foto){try{alertBox('Memuat '+f.name);S.foto.push({...await kecil(await call('berkasFoto',TOKEN,f.id)),id:f.id,cap:S.cap[f.id]??''})}catch(e){alertBox('Foto tidak terbaca: '+f.name)}}media();alertBox('Semua foto dimuat')}catch(e){if($('#login').hidden)alertBox('Gagal memuat: '+e.message);else{err.textContent=e.message;err.hidden=false}}}
 </script><script>
 /* PUSAT VALIDASI DAN REKONSILIASI BERKAS (modul tambahan) */
 const ST=['SESUAI','PERLU DIPERIKSA','BELUM TERHUBUNG','BELUM LENGKAP','TIDAK SESUAI'];
@@ -609,7 +607,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-va]');if(!
  save();gambar()});
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kaos-hapus],[data-dist-hapus],[data-ktphapus]');if(b&&!confirm('Hapus data ini?')){e.stopImmediatePropagation();e.preventDefault()}},true);
 const lap0=buktiLainLap;buktiLainLap=function(page){const a=buktiLain().filter(x=>String(x.judul||x.kat||'').trim()||num(x.jumlah)>0);let n=0;
- return lap0((t,b)=>{if(t==='KWITANSI PEMBAYARAN'){const x=a[n++];if(x.items?.length){const tb=`<table><tr><th>Uraian</th><th>Volume</th><th>Harga satuan</th><th>Subtotal</th></tr>${x.items.map(m=>`<tr><td>${esc(m.u)}</td><td>${esc(m.v)} ${esc(m.s)}</td><td>${rp(m.h)}</td><td>${rp(num(m.v)*num(m.h))}</td></tr>`).join('')}${num(x.lain)?`<tr><td colspan="3">${esc(x.lainKet)}</td><td>${rp(x.lain)}</td></tr>`:''}</table>`;b=b.includes('<div class="ttd"')?b.replace('<div class="ttd"',tb+'<div class="ttd"'):b+tb}}return page(t,b)})};
+ return lap0((t,b)=>{if(t==='KWITANSI PEMBAYARAN'){const x=a[n++];if(x?.items?.length){const tb=`<table><tr><th>Uraian</th><th>Volume</th><th>Harga satuan</th><th>Subtotal</th></tr>${x.items.map(m=>`<tr><td>${esc(m.u)}</td><td>${esc(m.v)} ${esc(m.s)}</td><td>${rp(m.h)}</td><td>${rp(num(m.v)*num(m.h))}</td></tr>`).join('')}${num(x.lain)?`<tr><td colspan="3">${esc(x.lainKet)}</td><td>${rp(x.lain)}</td></tr>`:''}</table>`;b=b.includes('<div class="ttd"')?b.replace('<div class="ttd"',tb+'<div class="ttd"'):b+tb}}return page(t,b)})};
 }
 </script>
 <script>
@@ -808,6 +806,220 @@ document.addEventListener('input',e=>{
   const s=document.querySelector('#vsub'+i); if(s)s.textContent=statusRincian(x);
   totalBuktiLain(); save();
 });
+})();
+</script>
+<script>
+/* PERBAIKAN: tanggal dd-mm-yyyy, tabel realisasi, nomor unik, pengisian kwitansi di tab baru */
+(function(){
+const CSS=`.real-print-table td.tgh,.real-print-table th{text-align:center!important}
+.real-print-table tr.real-print-group th,.real-print-table th.kiri{text-align:left!important}
+.real-print-table .akun{display:flex;justify-content:space-between;gap:3px;white-space:nowrap}`;
+document.head.insertAdjacentHTML('beforeend','<style>'+CSS+`
+#form input[data-x$=",v"],#form input[data-x$=",f"],#form input[data-x$=",s"]{text-align:center}
+#form input[data-x$=",h"]{text-align:right}</style>`);
+const shell0=printTabShell;
+printTabShell=function(){return shell0().replace('</style>',CSS+'</style>')};
+
+/* ---------- Tanggal dd-mm-yyyy ---------- */
+const tglID=s=>String(s||'').replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g,'$3-$2-$1');
+function rapikanTgl(s){
+  const t=String(s||'').trim();if(!t)return '';
+  const m=tglID(t).match(/^(\d{1,2})[-\/. ](\d{1,2})[-\/. ](\d{4})$/)||t.match(/^(\d{2})(\d{2})(\d{4})$/);
+  if(!m)return null;
+  const d=+m[1],b=+m[2],y=+m[3],c=new Date(y,b-1,d);
+  if(c.getDate()!==d||c.getMonth()!==b-1)return null;
+  return String(d).padStart(2,'0')+'-'+String(b).padStart(2,'0')+'-'+y;
+}
+function ubahInputTgl(){
+  document.querySelectorAll('main input[type=date]').forEach(f=>{
+    const v=f.getAttribute('value')||'';
+    f.type='text';f.value=tglID(v);f.placeholder='dd-mm-yyyy';f.dataset.tgl='1';f.inputMode='numeric';
+  });
+}
+new MutationObserver(ubahInputTgl).observe(document.querySelector('main'),{childList:true,subtree:true});
+document.addEventListener('change',e=>{
+  const f=e.target;if(!f.dataset||!f.dataset.tgl)return;
+  const r=rapikanTgl(f.value);
+  if(r===null)return alertBox('Tanggal tidak valid. Pakai format dd-mm-yyyy.');
+  if(r!==f.value){f.value=r;f.dispatchEvent(new Event('input',{bubbles:true}))}
+});
+function tglDiDokumen(el){
+  const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;
+  while((n=w.nextNode()))n.nodeValue=tglID(n.nodeValue);
+}
+const dok0=dok;
+dok=function(){
+  dok0();tglDiDokumen($('#out'));
+  const g=nomorGanda();
+  if(g.length)$('#cek').insertAdjacentHTML('afterbegin',`<div class="warn">Nomor kwitansi ganda: ${esc(g.join(', '))}</div>`);
+};
+
+/* ---------- Tabel realisasi ---------- */
+const akun=n=>`<div class="akun"><span>Rp</span><span>${Math.round(+n||0)?Math.round(+n).toLocaleString('id-ID'):'-'}</span></div>`;
+tabelRealisasi=function(){
+  const t=belanja(),d=dpp()-t;
+  const isi=kelompokBelanja().map(([g,items],gi)=>`<tr class="real-print-group"><th colspan="6">${gi+1}. ${esc(g)}</th><th>${akun(items.reduce((a,z)=>a+jml(z.x),0))}</th><th></th></tr>`
+    +items.map(({x},i)=>`<tr><td class="tgh">${i+1}</td><td>${esc(x.n)}</td><td class="tgh">${esc(x.v||0)}</td><td class="tgh">${esc(x.f||1)}</td><td class="tgh">${esc(x.s)}</td><td>${akun(x.h)}</td><td>${akun(jml(x))}</td><td>${esc(x.k)}</td></tr>`).join('')).join('');
+  return `<table class="real-print-table"><thead><tr><th style="width:6%">No.</th><th>Uraian rincian</th><th style="width:7%">Vol.</th><th style="width:8%">Frek.</th><th style="width:10%">Satuan</th><th style="width:15%">Harga satuan</th><th style="width:16%">Jumlah</th><th style="width:12%">No. bukti</th></tr></thead><tbody>${isi}
+<tr><th colspan="6" class="kiri">TOTAL REALISASI BELANJA</th><th>${akun(t)}</th><th></th></tr>
+<tr><td colspan="6">Nilai SP sebelum PPN</td><td>${akun(dpp())}</td><td></td></tr>
+<tr><td colspan="6">${d<0?'Kelebihan belanja':'Selisih (sisa)'}</td><td>${akun(Math.abs(d))}</td><td></td></tr></tbody></table>
+<div class="ttd"><div></div><div>Pangkajene, ${esc(S.v.tgl||'....................')}<br>${esc(S.v.cv||'Penyedia')}<br><br><br><br><b><u>${esc(S.v.dir||'....................')}</u></b><br>Direktur</div></div>`;
+};
+
+/* ---------- Nomor kwitansi tidak boleh ganda ---------- */
+const kunciNo=s=>String(s||'').replace(/\s+/g,'').toLowerCase();
+function semuaNomor(){
+  const a=buktiLain().map(x=>({id:'kw:'+x.id,no:x.nomor,nama:x.judul||x.kat||'Kwitansi'}));
+  if(S.kaos)a.push({id:'kaos',no:S.kaos.nomor,nama:'Kwitansi kaos'});
+  KEL_HONOR.forEach(k=>a.push({id:'grp:'+k,no:S.noBukti&&S.noBukti[k],nama:'Honor '+k}));
+  return a.filter(o=>kunciNo(o.no));
+}
+const bentrok=(no,id)=>semuaNomor().find(o=>o.id!==id&&kunciNo(o.no)===kunciNo(no));
+function nomorGanda(){
+  const c={};semuaNomor().forEach(o=>(c[kunciNo(o.no)]=c[kunciNo(o.no)]||[]).push(o.no));
+  return Object.values(c).filter(a=>a.length>1).map(a=>a[0]);
+}
+function idKolom(f){
+  const d=f.dataset||{};
+  if(d.bl&&d.bl.endsWith(',nomor')){const x=buktiLain()[+d.bl.split(',')[0]];return x&&'kw:'+x.id}
+  if(d.kaos==='nomor')return 'kaos';
+  if(d.vno)return 'grp:'+d.vno;
+}
+document.addEventListener('focusin',e=>{if(idKolom(e.target))e.target.dataset.lama=e.target.value});
+document.addEventListener('change',e=>{
+  const f=e.target,id=idKolom(f);if(!id)return;
+  const b=bentrok(f.value,id);
+  if(!b){f.dataset.lama=f.value;return}
+  alert('Nomor "'+f.value+'" sudah dipakai oleh: '+b.nama+'.\nNomor dikembalikan.');
+  f.value=f.dataset.lama||'';
+  f.dispatchEvent(new Event('input',{bubbles:true}));
+});
+
+/* ---------- Judul kartu memuat tanggal + tombol tab baru ---------- */
+const judul=x=>(String(x.nomor||'').trim()?'No. '+x.nomor:'Nomor belum diisi')
+  +' | Tgl '+(tglID(x.tanggal)||'belum diisi')+' | '+(x.judul||x.kat||'Kwitansi baru')+' | '+rp(x.jumlah);
+function hias(){
+  document.querySelectorAll('#form [data-bukti-row]').forEach(el=>{
+    const x=buktiLain()[+el.dataset.buktiRow],bar=el.querySelector('.dragbar');if(!x||!bar)return;
+    bar.querySelector('b').textContent=judul(x);
+    if(!bar.querySelector('[data-tabkw]'))bar.insertAdjacentHTML('beforeend',`<button type="button" data-tabkw="${esc(x.id)}">Isi di tab baru ↗</button>`);
+  });
+}
+const form0=form;
+form=function(){form0();ubahInputTgl();hias()};
+document.addEventListener('input',hias);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-tabkw]');if(!b)return;
+  e.preventDefault();e.stopImmediatePropagation();buka(b.dataset.tabkw);
+},true);
+
+/* ---------- Tab pengisian kwitansi ---------- */
+let tabKw=null,aktif=null;
+const q=s=>tabKw.document.querySelector(s);
+const kw=()=>buktiLain().find(x=>x.id===aktif);
+function barisTerkait(x){
+  return baris().filter(r=>x.dari?x.dari.includes(r.id)
+    :(x.nomor&&r.k===x.nomor)||(S.relasi||[]).some(l=>l.t==='kw'&&l.doc===x.id&&l.trx===r.id));
+}
+const alert0=alertBox;
+alertBox=function(m){alert0(m);if(tabKw&&!tabKw.closed&&q('#status'))q('#status').textContent=m};
+
+function buka(id){
+  aktif=id;
+  if(!tabKw||tabKw.closed){
+    tabKw=window.open('about:blank','isiKwitansi');
+    if(!tabKw)return alertBox('Tab baru diblokir browser. Izinkan pop-up untuk aplikasi ini.');
+    const d=tabKw.document;
+    d.open();
+    d.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Isi Kwitansi</title><style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f4;color:#182b36;font:14px/1.5 system-ui,sans-serif}
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid #dbe2e7;padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+main{max-width:900px;margin:auto;padding:14px}section{background:#fff;border:1px solid #dce4e8;border-radius:12px;padding:14px;margin-bottom:12px}
+h3{margin:0 0 8px;color:#146b60}input,textarea,select,button{font:inherit;padding:7px;border:1px solid #cddadd;border-radius:7px;background:#fff;max-width:100%}
+input[readonly]{background:#eef2f4}button{cursor:pointer}label{display:block;font-size:12px;font-weight:650}label input,label textarea{display:block;width:100%}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:8px}.tgh{text-align:center}.kan{text-align:right}
+.paper{font:12pt/1.45 "Times New Roman",serif;color:#000;overflow-x:auto}.paper h2{text-align:center;font-size:13pt;text-decoration:underline}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:3px 6px}.doc-number{text-align:center;font-weight:bold}
+.nominal-box{border:1px solid #777;padding:8px;font-weight:bold}.ttd{display:flex;justify-content:space-between;text-align:center;margin-top:24px}.ttd div{min-width:40%}
+</style></head><body><header><select id="pilih"></select><button id="muat">↻ Muat ulang</button><span id="status">Jangan tutup tab aplikasi utama.</span></header><main><div id="isi"></div><section><h3>Pratinjau kwitansi</h3><div id="pratinjau"></div></section></main></body></html>`);
+    d.close();
+    d.addEventListener('input',ketik);
+    d.addEventListener('change',selesai);
+    d.addEventListener('click',klik);
+  }
+  gambar();tabKw.focus();
+}
+const kol=(attr,l,v,extra='')=>`<label>${l}<input ${attr} value="${esc(v??'')}" ${extra}></label>`;
+function gambar(){
+  q('#pilih').innerHTML=buktiLain().map(x=>`<option value="${esc(x.id)}" ${x.id===aktif?'selected':''}>${esc(judul(x))}</option>`).join('');
+  const x=kw();
+  if(!x){q('#isi').innerHTML='<section>Kwitansi ini tidak ada lagi (volume atau harga realisasinya kosong). Pilih kwitansi lain di atas.</section>';q('#pratinjau').innerHTML='';q('#pilih').selectedIndex=-1;return}
+  const auto=!!x.dari,num='type="number" min="0" step="any"';
+  const rows=barisTerkait(x).map(r=>{const i=baris().indexOf(r);return `<div class="g">${kol(`data-r="${i},n"`,'Uraian',r.n)}${kol(`data-r="${i},v"`,'Volume',r.v,num+' class="tgh"')}${kol(`data-r="${i},f"`,'Frekuensi',r.f,num+' class="tgh"')}${kol(`data-r="${i},s"`,'Satuan',r.s,'class="tgh"')}${kol(`data-r="${i},h"`,'Harga satuan',r.h,num+' class="kan"')}</div>`}).join('');
+  const nilai=auto?'readonly':'';
+  q('#isi').innerHTML=`<section><h3>1. Realisasi belanja terkait</h3>${rows||'<p>Belum ada baris realisasi yang terhubung.</p>'}</section>
+<section><h3>2. Data kwitansi</h3><div class="g">${kol('data-k="nomor"','Nomor kwitansi (tidak boleh ganda)',x.nomor)}${kol('data-k="tanggal"','Tanggal (dd-mm-yyyy)',tglID(x.tanggal),'placeholder="dd-mm-yyyy"')}${kol('data-k="penerima"','Penerima pembayaran',x.penerima)}${kol('data-k="pembayar"','Sudah terima dari',x.pembayar)}${kol('data-k="pelaksanaan"','Pelaksanaan',x.pelaksanaan)}</div>
+<div class="g">${kol('data-k="judul"','Nama barang / jasa',x.judul,nilai)}${kol('data-k="volume"','Volume',x.volume,nilai||num)}${kol('data-k="satuan"','Satuan',x.satuan,nilai)}${kol('data-k="harga"','Harga satuan',x.harga,nilai||num)}${kol('data-k="jumlah"','Total',x.jumlah,nilai||num)}</div>
+<label>Uraian pembayaran<textarea rows="3" data-k="rincian">${esc(x.rincian||'')}</textarea></label></section>
+<section><h3>3. Rincian barang/jasa (opsional)</h3>${(x.items||[]).map((m,j)=>`<div class="g">${kol(`data-m="${j},u"`,'Uraian',m.u)}${kol(`data-m="${j},v"`,'Volume',m.v,num)}${kol(`data-m="${j},s"`,'Satuan',m.s)}${kol(`data-m="${j},h"`,'Harga satuan',m.h,num)}<button data-hapus="${j}">Hapus</button></div>`).join('')}<button id="tambah">+ Tambah rincian</button><p id="cocok"></p></section>`;
+  segarkan();
+}
+function segarkan(){
+  const x=kw();if(!x)return;
+  ['judul','volume','satuan','harga','jumlah'].forEach(k=>{const f=q(`[data-k="${k}"]`);if(f&&f!==tabKw.document.activeElement)f.value=x[k]??''});
+  const t=(x.items||[]).reduce((a,m)=>a+angka(m.v)*angka(m.h),0)+angka(x.lain),s=Math.round(angka(x.jumlah)-t);
+  q('#cocok').textContent=t?'Rincian '+rp(t)+' dari '+rp(x.jumlah)+': '+(s===0?'✅ sesuai':'⚠️ '+(s>0?'kurang ':'lebih ')+rp(Math.abs(s))):'';
+  const daftar=buktiLain().filter(a=>String(a.judul||a.kat||'').trim()||angka(a.jumlah)>0);
+  const div=document.createElement('div');
+  div.innerHTML=buktiLainLap((j,b)=>j==='KWITANSI PEMBAYARAN'?`<div class="paper"><h2>${j}</h2>${b}</div>`:'');
+  const p=div.querySelectorAll('.paper')[daftar.indexOf(x)];
+  if(p)tglDiDokumen(p);
+  q('#pratinjau').innerHTML=p?p.outerHTML:'';
+}
+function ketik(e){
+  const d=e.target.dataset,v=e.target.value,x=kw();if(!x)return;
+  if(d.r){const[i,k]=d.r.split(',');baris()[+i][k]=v}
+  else if(d.m){const[j,k]=d.m.split(',');x.items[+j][k]=v;hitung(x)}
+  else if(d.k&&d.k!=="nomor"&&d.k!=="tanggal"){x[d.k]=v;if(d.k==='volume'||d.k==='harga')x.jumlah=String(angka(x.volume)*angka(x.harga))}
+  else return;
+  save();segarkan();
+}
+function hitung(x){
+  const t=(x.items||[]).reduce((a,m)=>a+angka(m.v)*angka(m.h),0);
+  if(!x.dari&&t)x.jumlah=String(t+angka(x.lain));
+}
+function selesai(e){
+  const f=e.target;
+  if(f.id==='pilih'){aktif=f.value;return gambar()}
+  const x=kw();if(!x)return;
+  if(f.dataset.k==='nomor'){
+    const baru=f.value.trim(),b=bentrok(baru,'kw:'+x.id);
+    if(b){tabKw.alert('Nomor "'+baru+'" sudah dipakai oleh: '+b.nama+'.');f.value=x.nomor||'';return}
+    if(!baru&&x.dari&&x.dari.length>1){tabKw.alert('Kwitansi gabungan harus punya nomor.');f.value=x.nomor||'';return}
+    if(x.dari||!bentrok(x.nomor,'kw:'+x.id))barisTerkait(x).forEach(r=>{if(x.dari||r.k===x.nomor)r.k=baru});
+    x.nomor=baru;
+  }
+  if(f.dataset.k==='tanggal'){
+    const r=rapikanTgl(f.value);
+    if(r===null)return tabKw.alert('Tanggal tidak valid. Pakai format dd-mm-yyyy.');
+    f.value=x.tanggal=r;
+  }
+  form();save();segarkan();
+  const o=q('#pilih').selectedOptions[0];
+  if(kw()&&o)o.textContent=judul(kw());else gambar();
+}
+function klik(e){
+  if(e.target.id==='muat')return gambar();
+  const x=kw();if(!x)return;
+  if(e.target.id==='tambah')(x.items=x.items||[]).push({u:'',v:'',s:'',h:''});
+  else if(e.target.dataset.hapus!==undefined){
+    if(!tabKw.confirm('Hapus rincian ini?'))return;
+    x.items.splice(+e.target.dataset.hapus,1);hitung(x);
+  }else return;
+  form();save();gambar();
+}
+if(!$('main').hidden)form();
 })();
 </script>
 </body></html>
