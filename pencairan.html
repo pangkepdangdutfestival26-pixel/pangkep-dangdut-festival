@@ -981,4 +981,38 @@ document.addEventListener('change',e=>{
 if(!$('main').hidden)form();
 })();
 </script>
+<script>
+/* KOP DAN KEPALA TABEL BERULANG di setiap halaman cetak */
+(function(){
+const CSS=`
+.paper table.hal{width:100%!important;table-layout:fixed;border-collapse:collapse;font-size:inherit!important;line-height:inherit;margin:0}
+.paper table.hal>thead{display:table-header-group}
+.paper table.hal>thead>tr>td,.paper table.hal>tbody>tr>td{border:0;padding:0;vertical-align:top}
+.paper table.hal>tbody>tr{break-inside:auto!important;page-break-inside:auto!important}
+.paper table.hal>thead img.kop{display:block;width:100%;margin-bottom:3mm}
+.paper table:not(.hal)>thead{display:table-header-group}
+.paper table:not(.hal) tr{break-inside:avoid}`;
+function ulangi(out){
+  /* 1. baris judul tabel (semua sel th) dipindah ke thead */
+  out.querySelectorAll('.paper table:not(.hal)').forEach(t=>{
+    if(t.tHead)return;
+    const rows=[...t.rows],judul=[];
+    for(const r of rows){if(r.cells.length&&[...r.cells].every(c=>c.tagName==='TH'))judul.push(r);else break}
+    if(judul.length&&judul.length<rows.length)t.createTHead().append(...judul);
+  });
+  /* 2. kop surat (dan tanda DRAF bila ada) dibuat berulang */
+  out.querySelectorAll('.paper').forEach(p=>{
+    const kop=p.querySelector(':scope > img.kop');if(!kop)return;
+    const t=document.createElement('table');t.className='hal';
+    const atas=t.createTHead().insertRow().insertCell(),isi=t.createTBody().insertRow().insertCell();
+    atas.append(kop);isi.append(...p.childNodes);p.append(t);
+  });
+}
+document.head.insertAdjacentHTML('beforeend','<style>'+CSS+'</style>');
+const shellAsal=printTabShell;
+printTabShell=function(){return shellAsal().replace('</style>',()=>CSS+'</style>')};
+const dokAsal=dok;
+dok=function(){dokAsal();ulangi(document.getElementById('out'))};
+})();
+</script>
 </body></html>
