@@ -86,7 +86,7 @@ body{overflow-x:clip;-webkit-overflow-scrolling:touch}
   #msg,.app-modal-backdrop,.acc-toolbar{display:none!important}
 }
 </style></head><body>
-<div id="login" style="max-width:360px;margin:30px auto;padding:12px"><label>Password admin<input id="pw" type="password"></label><button id="masuk">Masuk</button><div id="login-err" class="warn" role="alert" hidden></div></div><header hidden><h1>Berkas pencairan kegiatan</h1><nav></nav></header>
+<div id="login" style="max-width:360px;margin:30px auto;padding:12px"><label>Password admin<input id="pw" type="password"></label><button id="masuk">Masuk</button><div id="login-err" class="warn" role="alert" hidden></div></div><header hidden><h1>Berkas pencairan kegiatan <small>(versi honor diterima)</small></h1><nav></nav></header>
 <main hidden><section id="form"></section><section id="foto" hidden></section><section id="dok" hidden><div id="cek"></div><div id="out"></div></section></main>
 <div id="app-modal-backdrop" class="app-modal-backdrop" hidden role="dialog" aria-modal="true"><div class="app-modal" id="app-modal"></div></div>
 <script>
@@ -482,7 +482,7 @@ function urutCetak(){[['h','n',honor(),kelHonor],['bl','judul',buktiLain(),()=>'
  f.closest('.brs').querySelector('.kol').insertAdjacentHTML('beforebegin',`<label>Urutan cetak<select data-urut="${d},${i}">${teman.map((j,n)=>`<option value="${j}" ${j===i?'selected':''}>Ke-${n+1}</option>`).join('')}</select></label>`)}))}
 document.addEventListener('change',e=>{const u=e.target.dataset.urut;if(!u)return;const[d,i]=u.split(','),arr=d==='h'?honor():buktiLain();const[x]=arr.splice(+i,1);arr.splice(+e.target.value,0,x);save();form()});
 function ringkas(){const c=[...document.querySelectorAll('#form .dash-head .dash-card')];if(c.length<4)return;
- const kw=buktiLain().reduce((t,x)=>t+angka(x.jumlah),0),hn=honor().reduce((t,x)=>t+angka(x.h),0);
+ const kw=buktiLain().reduce((t,x)=>t+angka(x.jumlah),0),hn=honor().reduce((t,x)=>t+angka(x.h)-angka(x.t),0),pj=honor().reduce((t,x)=>t+angka(x.t),0);
  /* kaos dihitung dari bagian kaos, kecuali sudah ada kwitansinya di daftar kwitansi */
  const adaKw=buktiLain().some(x=>/kaos|seragam/i.test([x.judul,x.kat,x.rincian].join(' '))),ks=adaKw?0:(S.kaos?.items||[]).reduce((t,x)=>t+angka(x.jumlah)*angka(x.harga),0);
  const total=kw+hn+ks,sel=Math.round(belanja()-total),kecil_=t=>`<span style="display:block">${t}</span>`;
@@ -495,7 +495,7 @@ function ringkas(){const c=[...document.querySelectorAll('#form .dash-head .dash
  const kwKaos=buktiLain().filter(x=>/kaos|seragam/i.test([x.judul,x.kat,x.rincian].join(' '))).reduce((t,x)=>t+angka(x.jumlah),0);
  const data=[['Honor',bl.h,hn],['Kaos',bl.k,kwKaos+ks],['Lainnya (kwitansi)',bl.l,kw-kwKaos],['Total',bl.h+bl.k+bl.l,total]];
  let el=$('#vbanding');if(!el){el=document.createElement('div');el.id='vbanding';el.style.cssText='overflow-x:auto;margin-top:14px;background:#fff;color:#182b36;border-radius:10px;padding:8px;width:100%';c[0].parentElement.after(el)}
- el.innerHTML='<table style="width:100%;font-size:13px;border-collapse:collapse"><tr><th style="text-align:left">Kelompok</th><th style="text-align:right">Realisasi belanja</th><th style="text-align:right">Bukti pengeluaran</th><th style="text-align:right">Selisih</th></tr>'+data.map(([n,a,b])=>{const d=Math.round(b-a),r=v=>`<td style="text-align:right;padding:4px">${v}</td>`;return `<tr style="border-top:1px solid #dbe2e7${n==='Total'?';font-weight:700':''}"><td>${n}</td>${r(rp(a))}${r(rp(b))}${r(d===0?'✅ Sama':(d>0?'⚠️ Bukti lebih ':'⚠️ Bukti kurang ')+rp(Math.abs(d)))}</tr>`}).join('')+'</table>'}
+ el.innerHTML='<table style="width:100%;font-size:13px;border-collapse:collapse"><tr><th style="text-align:left">Kelompok</th><th style="text-align:right">Realisasi belanja</th><th style="text-align:right">Bukti pengeluaran</th><th style="text-align:right">Selisih</th></tr>'+data.map(([n,a,b])=>{const d=Math.round(b-a),r=v=>`<td style="text-align:right;padding:4px">${v}</td>`;return `<tr style="border-top:1px solid #dbe2e7${n==='Total'?';font-weight:700':''}"><td>${n}</td>${r(rp(a))}${r(rp(b))}${r(d===0?'✅ Sama':(d>0?'⚠️ Bukti lebih ':'⚠️ Bukti kurang ')+rp(Math.abs(d)))}</tr>`}).join('')+'</table><p style="margin:6px 4px 0">Honor dihitung dari nilai diterima. PPh 21 terpisah: '+rp(pj)+' (tetap perlu disetor).</p>'}
 document.addEventListener('input',()=>ringkas());document.addEventListener('change',()=>ringkas());
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kaos-hapus],[data-dist-hapus],[data-ktphapus]');if(b&&!confirm('Hapus data ini?')){e.stopImmediatePropagation();e.preventDefault()}},true);
 const lap0=buktiLainLap;buktiLainLap=function(page){const a=buktiLain().filter(x=>String(x.judul||x.kat||'').trim()||num(x.jumlah)>0);let n=0;
@@ -511,7 +511,7 @@ function periksaBerkas(){
     const t=itemSum(x)?itemSum(x)+num(x.lain):num(x.volume)*num(x.harga);
     if(t&&Math.abs(t-d.nilai)>1)lapor(d.nama,'Rincian '+rp(t)+' berbeda dari total '+rp(d.nilai),d.go);
   });
-  KEL_HONOR.forEach(k=>{const a=honor().filter(h=>kelHonor(h)===k);if(a.length)docs.push({no:S.noBukti?.[k],id:'grp:'+k,nama:'Honor '+k,nilai:a.reduce((t,h)=>t+num(h.h),0),go:['grp',k]})});
+  KEL_HONOR.forEach(k=>{const a=honor().filter(h=>kelHonor(h)===k);if(a.length)docs.push({no:S.noBukti?.[k],id:'grp:'+k,nama:'Honor '+k,nilai:a.reduce((t,h)=>t+num(h.h)-num(h.t),0),go:['grp',k]})});
   const kaos=(S.kaos?.items||[]).reduce((t,x)=>t+num(x.jumlah)*num(x.harga),0);
   if(kaos){
     const kw=buktiLain().find(x=>/kaos|seragam/i.test([x.judul,x.kat,x.rincian].join(' ')));
@@ -552,7 +552,7 @@ function gambarCek(){
   $('#validasi').innerHTML=`<h2>Cek Berkas</h2><div class="section-card"><div class="section-body"><p><b>${!salah&&!h.temu.length&&!beda?'✅ Semua sudah cocok':'⚠️ '+(salah+h.temu.length)+' hal perlu dicek'}</b></p><p>Realisasi belanja ${rp(real)}<br>Bukti pengeluaran ${rp(h.bukti)}<br>Selisih ${rp(Math.abs(beda))}${beda?(beda>0?' (bukti lebih)':' (bukti kurang)'):''}</p></div></div>
   <h3>Perlu dicek (${h.temu.length})</h3>${h.temu.map(t=>`<div class="brs"><b>${esc(t.judul)}</b><div>${esc(t.pesan)}</div>${tombol(t.go,'Buka')}${t.dobel?` <button type="button" data-bukan="${esc(t.dobel)}">Bukan dobel</button>`:''}</div>`).join('')||'<p>Tidak ada.</p>'}
   <h3>Pencocokan per nomor bukti (${h.cocok.length-salah} dari ${h.cocok.length} cocok)</h3>${h.cocok.map(kartu).join('')||'<p>Belum ada nomor bukti di Realisasi belanja.</p>'}
-  <p class="muted">Honor dibandingkan memakai nilai bruto.</p>`;
+  <p class="muted">Honor dibandingkan memakai nilai diterima; PPh 21 disetor terpisah.</p>`;
 }
 const tab0=tab;tab=function(id){tab0(id);if(id==='validasi')gambarCek()};
 document.addEventListener('click',e=>{
