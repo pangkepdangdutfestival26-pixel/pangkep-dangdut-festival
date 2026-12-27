@@ -612,6 +612,7 @@ const lap0=buktiLainLap;buktiLainLap=function(page){const a=buktiLain().filter(x
  return lap0((t,b)=>{if(t==='KWITANSI PEMBAYARAN'){const x=a[n++];if(x.items?.length){const tb=`<table><tr><th>Uraian</th><th>Volume</th><th>Harga satuan</th><th>Subtotal</th></tr>${x.items.map(m=>`<tr><td>${esc(m.u)}</td><td>${esc(m.v)} ${esc(m.s)}</td><td>${rp(m.h)}</td><td>${rp(num(m.v)*num(m.h))}</td></tr>`).join('')}${num(x.lain)?`<tr><td colspan="3">${esc(x.lainKet)}</td><td>${rp(x.lain)}</td></tr>`:''}</table>`;b=b.includes('<div class="ttd"')?b.replace('<div class="ttd"',tb+'<div class="ttd"'):b+tb}}return page(t,b)})};
 }
 </script>
+<script>
 /* KWITANSI OTOMATIS DARI REALISASI BELANJA - rincian diisi manual */
 (function(){
 const HONOR=/project manager|show director|stage manager|koordinator|kru produksi|usher|^mc\b|juri|pemain musik/i;
@@ -698,7 +699,7 @@ function hiasKartu(){
   document.querySelectorAll('#form [data-bukti-row]').forEach(el=>{
     const i=+el.dataset.buktiRow, x=buktiLain()[i];
     if(!x||!x.dari)return;
-    ['judul','volume','satuan','harga','jumlah','nomor','kat'].forEach(f=>{
+    ['judul','volume','satuan','harga','jumlah','nomor','kat','frekuensi'].forEach(f=>{
       const inp=el.querySelector(`[data-bl="${i},${f}"]`);
       if(!inp||(f==='nomor'&&baris().some(a=>x.dari.includes(a.id)&&String(a.k||'').trim())===false))return;
       inp.readOnly=true; if(f==='kat')inp.disabled=true; inp.style.opacity='.7';
@@ -711,11 +712,73 @@ function hiasKartu(){
   if(body)body.insertAdjacentHTML('afterbegin','<p class="warn">Kwitansi dibuat otomatis dari Realisasi belanja. Lengkapi penerima, tanggal, dan rincian. Ubah nilai atau hapus kwitansi lewat Realisasi belanja.</p>');
 }
 
+/* Kartu kwitansi bisa dibuka tutup, judulnya memuat nomor kwitansi */
+const terbuka=new Set();
+let dikenal=null;
+const judulKw=x=>(String(x.nomor||'').trim()?'No. '+x.nomor:'Nomor belum diisi')
+  +' | '+(x.judul||x.kat||'Kwitansi baru')+' | '+rp(x.jumlah);
+
+function atur(el,buka){
+  const x=buktiLain()[+el.dataset.buktiRow], isi=el.querySelector('.isi-kw');
+  if(!x||!isi)return;
+  buka?terbuka.add(x.id):terbuka.delete(x.id);
+  isi.hidden=!buka;
+  const bar=el.querySelector('.dragbar');
+  bar.querySelector('.draghint').textContent=buka?'▲ Tutup':'▼ Buka';
+  bar.setAttribute('aria-expanded',buka);
+}
+
+function lipatKartu(){
+  const kartu=document.querySelectorAll('#form [data-bukti-row]');
+  kartu.forEach(el=>{
+    const x=buktiLain()[+el.dataset.buktiRow], bar=el.querySelector('.dragbar');
+    if(!x||!bar)return;
+    /* kwitansi manual yang baru ditambahkan langsung terbuka */
+    if(dikenal&&!dikenal.has(x.id)&&!x.dari)terbuka.add(x.id);
+    const isi=document.createElement('div');
+    isi.className='isi-kw';
+    [...el.children].filter(c=>c!==bar).forEach(c=>isi.appendChild(c));
+    el.appendChild(isi);
+    const b=bar.querySelector('b');
+    b.textContent=judulKw(x);
+    b.style.cssText='flex:1;min-width:0;overflow-wrap:anywhere';
+    bar.querySelector('.draghint').style.whiteSpace='nowrap';
+    bar.tabIndex=0;
+    bar.setAttribute('role','button');
+    atur(el,terbuka.has(x.id));
+  });
+  dikenal=new Set(buktiLain().map(x=>x.id));
+  if(kartu.length)kartu[0].insertAdjacentHTML('beforebegin',
+    '<p><button type="button" data-lipat="1">Buka semua kwitansi</button> <button type="button" data-lipat="0">Tutup semua kwitansi</button></p>');
+}
+
+document.addEventListener('click',e=>{
+  const semua=e.target.closest('[data-lipat]');
+  if(semua)return document.querySelectorAll('#form [data-bukti-row]').forEach(el=>atur(el,semua.dataset.lipat==='1'));
+  const bar=e.target.closest('[data-bukti-row] > .dragbar');
+  if(bar)atur(bar.parentElement,bar.parentElement.querySelector('.isi-kw').hidden);
+});
+document.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-bukti-row] > .dragbar')){e.preventDefault();e.target.click()}
+});
+/* Tombol "Perbaiki isian" di Cek Berkas ikut membuka kartunya */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-va="buka"][data-tp="kw"]'); if(!b)return;
+  const el=document.querySelector(`#form [data-bukti-row="${b.dataset.i}"]`); if(el)atur(el,true);
+},true);
+/* Judul ikut berubah saat nomor, nama, atau nilai diketik */
+document.addEventListener('input',e=>{
+  const el=e.target.closest('[data-bukti-row]'); if(!el)return;
+  const x=buktiLain()[+el.dataset.buktiRow];
+  if(x)el.querySelector('.dragbar b').textContent=judulKw(x);
+});
+
 const formLama=form;
 form=function(){
   const berubah=selaraskan();
   formLama();
   hiasKartu();
+  lipatKartu();
   if(berubah)save();
 };
 
