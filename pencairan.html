@@ -897,8 +897,8 @@ const akun=n=>`<div class="akun"><span>Rp</span><span>${Math.round(+n||0)?Math.r
 tabelRealisasi=function(){
   const t=belanja(),d=dpp()-t;
   const isi=kelompokBelanja().map(([g,items],gi)=>`<tr class="real-print-group"><th colspan="6">${gi+1}. ${esc(g)}</th><th>${akun(items.reduce((a,z)=>a+jml(z.x),0))}</th><th class="cek-saja"></th></tr>`
-    +items.map(({x},i)=>`<tr><td class="tgh">${i+1}</td><td>${esc(x.n)}</td><td class="tgh">${esc(x.v||0)}</td><td class="tgh">${esc(x.f||1)}</td><td class="tgh">${esc(x.s)}</td><td>${akun(x.h)}</td><td>${akun(jml(x))}</td><td class="cek-saja">${esc(x.k)}</td></tr>`).join('')).join('');
-  return `<table class="real-print-table"><thead><tr><th class="sempit">No.</th><th>Uraian rincian</th><th class="sempit">Vol.</th><th class="sempit">Frek.</th><th class="sempit">Satuan</th><th style="width:19%">Harga satuan</th><th style="width:19%">Jumlah</th><th class="cek-saja" style="width:12%">No. bukti</th></tr></thead><tbody>${isi}
+    +items.map(({x},i)=>`<tr><td class="tgh">${i+1}</td><td>${esc(x.n)}</td><td class="tgh">${esc(x.v||0)}</td><td class="tgh">${esc(x.f||1)}</td><td class="tgh">${esc(x.s)}</td><td>${akun(x.h)}</td><td>${akun(jml(x))}</td><td class="cek-saja"><input type="checkbox" class="cek-kotak" data-cek="${baris().indexOf(x)}" ${x.cek?'checked':''}> ${esc(x.k)}</td></tr>`).join('')).join('');
+  return `<table class="real-print-table"><thead><tr><th class="sempit">No.</th><th>Uraian rincian</th><th class="sempit">Vol.</th><th class="sempit">Frek.</th><th class="sempit">Satuan</th><th style="width:19%">Harga satuan</th><th style="width:19%">Jumlah</th><th class="cek-saja" style="width:12%">Cek / No. bukti</th></tr></thead><tbody>${isi}
 <tr><th colspan="6" class="kiri">TOTAL REALISASI BELANJA</th><th>${akun(t)}</th><th class="cek-saja"></th></tr>
 <tr class="cek-saja"><td colspan="6">Nilai SP sebelum PPN</td><td>${akun(dpp())}</td><td></td></tr>
 <tr class="cek-saja"><td colspan="6">${d<0?'Kelebihan belanja':'Selisih (sisa)'}</td><td>${akun(Math.abs(d))}</td><td></td></tr></tbody></table>
@@ -1085,6 +1085,35 @@ document.addEventListener('click',e=>{
   }
   save();form();tab('validasi');
 });
+/* kotak centang pengecekan: di form dan di tab Cek & Cetak */
+function hitungCek(){
+  const isi=baris().filter(r=>jml(r)>0),e=$('#jml-cek');
+  if(e)e.textContent='Sudah dicek: '+isi.filter(r=>r.cek).length+' dari '+isi.length+' belanja yang terisi';
+}
+function centang(e){
+  const f=e.target;if(!f.dataset||f.dataset.cek===undefined)return;
+  const r=baris()[+f.dataset.cek];r.cek=f.checked;
+  f.toggleAttribute('checked',f.checked);
+  const lain=$(`#form [data-cek="${f.dataset.cek}"]`);if(lain)lain.checked=f.checked;
+  hitungCek();save();
+}
+document.addEventListener('change',centang);
+const bukaCetak=openPrintTab;
+openPrintTab=function(){
+  bukaCetak();
+  if(printWindow&&!printWindow.closed&&!printWindow.pasangCek){printWindow.pasangCek=true;printWindow.document.addEventListener('change',centang)}
+};
+const formCek=form;
+form=function(){
+  formCek();
+  document.querySelectorAll('#form .real-item').forEach(el=>{
+    const i=+el.querySelector('[data-x$=",n"]').dataset.x.split(',')[0];
+    el.insertAdjacentHTML('afterbegin',`<label style="display:flex;align-items:center;gap:6px"><input type="checkbox" data-cek="${i}" style="width:18px;height:18px;margin:0" ${baris()[i].cek?'checked':''}> Sudah dicek</label>`);
+  });
+  const b=$('#form [data-sec="sec02"] .section-body');
+  if(b)b.insertAdjacentHTML('afterbegin','<p id="jml-cek" class="muted"></p>');
+  hitungCek();
+};
 if(!$('main').hidden)form();
 })();
 </script>
