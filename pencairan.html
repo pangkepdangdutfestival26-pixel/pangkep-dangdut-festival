@@ -1,5 +1,5 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Berkas Pencairan Kegiatan</title>
-<meta name="permudah laporan" content="Aplikasi administrasi dan penyusunan dokumen pertanggungjawaban kegiatan by Achmad Faisal">
+<meta name="permudah lporan" content="Aplikasi administrasi dan penyusunan dokumen pertanggungjawaban kegiatan by fais09">
 <style>
 :root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#f3f6f5;--fg:#14302b;--card:#fff;--line:#c9d6d2;--ac:#0d6b5b;--warn:#8a4b00}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1d1a;--fg:#e4efec;--card:#172925;--line:#35504a;--ac:#5cc5ae;--warn:#f0b35e}}
@@ -823,9 +823,22 @@ const CSS=`.real-print-table td.tgh,.real-print-table th{text-align:center!impor
 .kw-paper .nominal-box{border:0.75pt solid #000;padding:2.5mm 3mm;margin:0 0 2.5mm;min-height:0;font-weight:bold}
 .kw-paper .receipt-terbilang{margin:0 0 3mm}
 .paper .doc-number{text-align:center;font-weight:bold;margin:0 0 4mm}
-.nominal-seni{display:block;width:100mm;max-width:100%;height:auto;margin:0 0 3mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.nominal-seni{display:block;width:62mm;max-width:100%;height:auto;margin:0 0 3mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .cek-saja{background:#fff6d6}
-@media print{.cek-saja{display:none!important}}`;
+@media print{.cek-saja{display:none!important}.paper table{width:calc(100% - 2px)}}
+.real-print-table td.tgh{width:1%;white-space:nowrap}
+.paper.realisasi-paper{font-size:11pt}
+.paper.realisasi-paper table.real-print-table{table-layout:auto;font-size:10.5pt;line-height:1.2}
+.real-print-table .sempit{width:1%;white-space:nowrap;padding-left:3px;padding-right:3px}
+.real-print-table thead{display:table-header-group}
+.real-print-table tr{break-inside:avoid}
+.real-print-table tbody.penutup{break-inside:avoid}
+.real-print-table tr.baris-ttd td{border:0}
+.real-print-table tr.kepala th{border:0;padding:0 0 2mm;background:none}
+.real-print-table tr.kepala img.kop{width:100%;display:block}
+.real-print-table tr.kepala h2{font-size:13pt;margin:3mm 0 1mm;text-align:center}
+.paper:not(.kw-paper) h2:has(+.doc-number){margin-bottom:0;line-height:1.15}
+.paper:not(.kw-paper) h2+.doc-number{margin-top:0;line-height:1.15}`;
 document.head.insertAdjacentHTML('beforeend','<style>'+CSS+`
 #form input[data-x$=",v"],#form input[data-x$=",f"],#form input[data-x$=",s"]{text-align:center}
 #form input[data-x$=",h"]{text-align:right}</style>`);
@@ -862,6 +875,18 @@ function tglDiDokumen(el){
 const dok0=dok;
 dok=function(){
   dok0();tglDiDokumen($('#out'));
+  const lr=$('#out .real-print-table');
+  if(lr){
+    const hal=lr.closest('.paper'),sel=document.createElement('th');
+    sel.colSpan=7;
+    sel.append(...hal.querySelectorAll(':scope > img.kop, :scope > p, :scope > h2'));
+    const tr=lr.tHead.insertRow(0);tr.className='kepala';tr.append(sel);
+    /* total dan tanda tangan selalu pindah halaman bersama, di bawah kop */
+    const akhir=lr.createTBody();akhir.className='penutup';
+    akhir.append(...[...lr.tBodies[0].rows].filter(r=>/TOTAL REALISASI/.test(r.textContent)||r.classList.contains('cek-saja')));
+    const ttd=hal.querySelector(':scope > .ttd');
+    if(ttd){const td=document.createElement('td');td.colSpan=7;td.append(ttd);const b=akhir.insertRow();b.className='baris-ttd';b.append(td)}
+  }
   const g=nomorGanda();
   if(g.length)$('#cek').insertAdjacentHTML('afterbegin',`<div class="warn">Nomor kwitansi ganda: ${esc(g.join(', '))}</div>`);
 };
@@ -872,7 +897,7 @@ tabelRealisasi=function(){
   const t=belanja(),d=dpp()-t;
   const isi=kelompokBelanja().map(([g,items],gi)=>`<tr class="real-print-group"><th colspan="6">${gi+1}. ${esc(g)}</th><th>${akun(items.reduce((a,z)=>a+jml(z.x),0))}</th><th class="cek-saja"></th></tr>`
     +items.map(({x},i)=>`<tr><td class="tgh">${i+1}</td><td>${esc(x.n)}</td><td class="tgh">${esc(x.v||0)}</td><td class="tgh">${esc(x.f||1)}</td><td class="tgh">${esc(x.s)}</td><td>${akun(x.h)}</td><td>${akun(jml(x))}</td><td class="cek-saja">${esc(x.k)}</td></tr>`).join('')).join('');
-  return `<table class="real-print-table"><thead><tr><th style="width:6%">No.</th><th>Uraian rincian</th><th style="width:7%">Vol.</th><th style="width:8%">Frek.</th><th style="width:10%">Satuan</th><th style="width:15%">Harga satuan</th><th style="width:16%">Jumlah</th><th class="cek-saja" style="width:12%">No. bukti</th></tr></thead><tbody>${isi}
+  return `<table class="real-print-table"><thead><tr><th class="sempit">No.</th><th>Uraian rincian</th><th class="sempit">Vol.</th><th class="sempit">Frek.</th><th class="sempit">Satuan</th><th style="width:19%">Harga satuan</th><th style="width:19%">Jumlah</th><th class="cek-saja" style="width:12%">No. bukti</th></tr></thead><tbody>${isi}
 <tr><th colspan="6" class="kiri">TOTAL REALISASI BELANJA</th><th>${akun(t)}</th><th class="cek-saja"></th></tr>
 <tr class="cek-saja"><td colspan="6">Nilai SP sebelum PPN</td><td>${akun(dpp())}</td><td></td></tr>
 <tr class="cek-saja"><td colspan="6">${d<0?'Kelebihan belanja':'Selisih (sisa)'}</td><td>${akun(Math.abs(d))}</td><td></td></tr></tbody></table>
@@ -1035,11 +1060,10 @@ function klik(e){
   }else return;
   form();save();gambar();
 }
-const kotakNominal=teks=>{const angkaSaja=teks.replace(/^Rp\s*/,'');return `<svg class="nominal-seni" viewBox="0 0 370 72" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${teks}">
-<rect x="0" y="0" width="370" height="72" fill="#fefefe"/>
-<path d="M0 2H370M0 70H370" stroke="#555555" stroke-width="2"/><path d="M0 7H370M0 65H370" stroke="#555555" stroke-width="0.8"/>
-<path d="M0 10H66L52 62H0Z" fill="#f3f3f3"/><path d="M71 12H366L352 60H58Z" fill="#eeeeee" stroke="#d4d4d4" stroke-width="0.8"/>
-<g fill="#2b1608" font-family="Times New Roman,serif" font-weight="bold"><text x="10" y="47" font-size="30">Rp</text><text x="96" y="45" font-size="25">${angkaSaja}</text></g></svg>`};
+const kotakNominal=teks=>{const angkaSaja=teks.replace(/^Rp\s*/,'');return `<svg class="nominal-seni" viewBox="0 0 250 40" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${teks}">
+<path d="M0 1H250M0 39H250" stroke="#555555" stroke-width="1.4"/><path d="M0 4H250M0 36H250" stroke="#555555" stroke-width="0.6"/>
+<path d="M0 6H40L32 34H0Z" fill="#f3f3f3"/><path d="M44 7H248L240 33H36Z" fill="#eeeeee" stroke="#d4d4d4" stroke-width="0.6"/>
+<g fill="#000" font-family="Times New Roman,serif" font-weight="bold" font-size="18.5"><text x="7" y="26">Rp</text><text x="54" y="26">${angkaSaja}</text></g></svg>`};
 const lapKw=buktiLainLap;
 buktiLainLap=function(page){return lapKw((t,b)=>/^KWITANSI PEM/.test(t)
   ?page(t,b.replace(/<p>Tanggal transaksi:[^<]*<\/p>/,'').replace(/<div class="nominal-box">([^<]*)<\/div>/,(m,v)=>kotakNominal(v))).replace('class="paper"','class="paper kw-paper"')
