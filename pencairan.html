@@ -612,4 +612,81 @@ const lap0=buktiLainLap;buktiLainLap=function(page){const a=buktiLain().filter(x
  return lap0((t,b)=>{if(t==='KWITANSI PEMBAYARAN'){const x=a[n++];if(x.items?.length){const tb=`<table><tr><th>Uraian</th><th>Volume</th><th>Harga satuan</th><th>Subtotal</th></tr>${x.items.map(m=>`<tr><td>${esc(m.u)}</td><td>${esc(m.v)} ${esc(m.s)}</td><td>${rp(m.h)}</td><td>${rp(num(m.v)*num(m.h))}</td></tr>`).join('')}${num(x.lain)?`<tr><td colspan="3">${esc(x.lainKet)}</td><td>${rp(x.lain)}</td></tr>`:''}</table>`;b=b.includes('<div class="ttd"')?b.replace('<div class="ttd"',tb+'<div class="ttd"'):b+tb}}return page(t,b)})};
 }
 </script>
+ <script>
+/* KWITANSI OTOMATIS DARI REALISASI BELANJA */
+(function(){
+const HONOR=/project manager|show director|stage manager|koordinator|kru produksi|usher|^mc\b|juri|pemain musik/i;
+const baru=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+function buatKwitansi(){
+  const adaHonor=honor().length>0;
+  const adaKaos=(S.kaos?.items||[]).some(x=>angka(x.jumlah)*angka(x.harga)>0);
+  const lama=buktiLain().filter(k=>k.dari), manual=buktiLain().filter(k=>!k.dari);
+  const grup=new Map(), lewati=[];
+  S.relasi=S.relasi||[];
+
+  baris().forEach(x=>{
+    if(!(jml(x)>0))return;
+    x.id=x.id||baru('r');
+    const no=String(x.k||'').trim();
+    if(adaHonor&&HONOR.test(x.n))return lewati.push(x.n+' (sudah di tanda terima honor)');
+    if(adaKaos&&/kaos/i.test(x.n))return lewati.push(x.n+' (sudah di bagian kaos)');
+    if(manual.some(k=>(no&&k.nomor===no)||S.relasi.some(r=>r.trx===x.id&&r.t==='kw'&&r.doc===k.id)))
+      return lewati.push(x.n+' (sudah ada kwitansi manual)');
+    const kunci=no||x.id;   // nomor bukti sama = satu kwitansi
+    if(!grup.has(kunci))grup.set(kunci,[]);
+    grup.get(kunci).push(x);
+  });
+
+  const hasil=[], terpakai=new Set();
+  grup.forEach(list=>{
+    const o=lama.find(k=>!terpakai.has(k.id)&&k.dari.some(id=>list.some(x=>x.id===id)))||{};
+    const satu=list.length===1, x=list[0];
+    const vol=a=>angka(a.v)*(angka(a.f)||1);
+    const total=list.reduce((t,a)=>t+jml(a),0);
+    const judul=list.map(a=>a.n).join(', ');
+    const id=o.id||baru('b');
+    terpakai.add(id);
+    hasil.push({
+      id, dari:list.map(a=>a.id),
+      kat:kategoriSemua().find(k=>k.toLowerCase()===String(x.n).toLowerCase())||'Lain-lain',
+      judul, nomor:String(x.k||'').trim(),
+      penerima:o.penerima||'', tanggal:o.tanggal||'',
+      pembayar:o.pembayar||'Panitia Pelaksana Kegiatan',
+      rincian:o.rincian||('Pembayaran '+judul+' untuk '+S.v.paket),
+      pelaksanaan:o.pelaksanaan||'', frekuensi:'1',
+      volume:satu?String(vol(x)):'1',
+      satuan:satu?x.s:'paket',
+      harga:String(satu?angka(x.h):total),
+      jumlah:String(total),
+      items:satu?[]:list.map(a=>({u:a.n,v:String(vol(a)),s:a.s,h:String(a.h)}))
+    });
+  });
+
+  const idOtomatis=new Set(lama.map(k=>k.id));
+  S.relasi=S.relasi.filter(r=>!(r.t==='kw'&&idOtomatis.has(r.doc)));
+  hasil.forEach(k=>k.dari.forEach(id=>{
+    const x=baris().find(a=>a.id===id);
+    S.relasi.push({id:baru('l'),trx:id,t:'kw',doc:k.id,n:String(jml(x))});
+  }));
+  S.buktiLain=manual.concat(hasil);
+  OPEN_SECS.sec04=true;
+  save();form();
+  alert(hasil.length+' kwitansi dibuat dari Realisasi belanja, total '
+    +rp(hasil.reduce((t,k)=>t+angka(k.jumlah),0))+'.'
+    +(lewati.length?'\n\nDilewati agar tidak dobel:\n• '+lewati.join('\n• '):'')
+    +'\n\nLengkapi nama penerima dan tanggal, lalu buka Cek & Cetak.');
+}
+
+const formLama=form;
+form=function(){
+  formLama();
+  ['sec02','sec04'].forEach(s=>{
+    const el=document.querySelector(`#form [data-sec="${s}"] .section-body`);
+    if(el)el.insertAdjacentHTML('afterbegin','<p><button type="button" data-buat-kw>Buat kwitansi dari Realisasi belanja</button></p>');
+  });
+};
+document.addEventListener('click',e=>{if(e.target.closest('[data-buat-kw]'))buatKwitansi()});
+})();
+</script>
 </body></html>
