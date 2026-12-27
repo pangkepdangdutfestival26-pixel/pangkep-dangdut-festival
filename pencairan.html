@@ -500,7 +500,7 @@ function gambar(){
  const nota=(S.nota||[]).map((x,i)=>{const f=(k,l,t)=>inp(`data-vnt="${i},${k}"`,l,x[k],t);return `<div class="brs"><div class="kol">${f('nomor','Nomor nota')}${f('vendor','Vendor')}${f('nilai','Nilai (Rp)','number')}${f('kaos','Ini nota kaos','checkbox')}${x.kaos?f('qty','Jumlah kaos','number'):''}</div><button data-va="hnota" data-i="${i}">Hapus nota</button></div>`}).join('');
  let log=[];try{log=JSON.parse(localStorage.getItem('riwayat_berkas')||'[]')}catch(e){}
  const hps=rows.reduce((s,x)=>s+num(x.rp),0);
- V.innerHTML=`<h2>Cek Berkas</h2><p><b>${beres} dari ${trx.length}</b> belanja sudah beres.</p><p class="muted">HPS ${rp(hps)} · Realisasi ${rp(belanja())} · Selisih ${rp(hps-belanja())}</p>`
+ V.innerHTML=`<h2>Cek Berkas</h2><div class="brs"><button type="button" data-atur="lepas">Lepas semua &amp; atur manual</button> ${S.cadanganLepas?'<button type="button" data-atur="batal">Batalkan lepas semua</button>':''} ${S.manualKw?'<button type="button" data-atur="otomatis">Nyalakan kwitansi otomatis</button><p class="vpandu">Mode atur manual aktif: kwitansi bisa diubah dan dihapus, dan nilainya tidak lagi mengikuti Realisasi belanja.</p>':''}</div><p><b>${beres} dari ${trx.length}</b> belanja sudah beres.</p><p class="muted">HPS ${rp(hps)} · Realisasi ${rp(belanja())} · Selisih ${rp(hps-belanja())}</p>`
  +(baru||'<p>Belum ada belanja yang diisi. Isi volume dan harga di tab Data & Belanja.</p>')
  +(lain.length?sec('s',`Bukti lain yang perlu dicek (${lain.length})`,sisa):'')
  +sec('c','Nota vendor (opsional)',nota+'<button data-va="nota">+ Tambah nota</button>')
@@ -620,6 +620,7 @@ const baru=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 /* Selaraskan kwitansi dengan realisasi. Isian manual tidak pernah ditimpa. */
 function selaraskan(){
+  if(S.manualKw)return false;                    // mode atur manual
   const semua=buktiLain(), manual=semua.filter(k=>!k.dari), lama=semua.filter(k=>k.dari);
   const sebelum=JSON.stringify(semua);
   const adaHonor=honor().length>0;
@@ -1068,6 +1069,22 @@ const lapKw=buktiLainLap;
 buktiLainLap=function(page){return lapKw((t,b)=>/^KWITANSI PEM/.test(t)
   ?page(t,b.replace(/<p>Tanggal transaksi:[^<]*<\/p>/,'').replace(/<div class="nominal-box">([^<]*)<\/div>/,(m,v)=>kotakNominal(v))).replace('class="paper"','class="paper kw-paper"')
   :page(t,b))};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-atur]');if(!b)return;
+  const a=b.dataset.atur,salin=o=>JSON.parse(JSON.stringify(o));
+  if(a==='lepas'){
+    if(!confirm('Lepas SEMUA pasangan bukti?\n\nKwitansi otomatis menjadi kwitansi manual sehingga bisa dihapus. Data kwitansi tidak dihapus.'))return;
+    if(!S.cadanganLepas)S.cadanganLepas=salin({relasi:S.relasi||[],buktiLain:buktiLain(),manualKw:!!S.manualKw});
+    S.relasi=[];buktiLain().forEach(x=>delete x.dari);S.manualKw=true;
+  }else if(a==='batal'){
+    if(!confirm('Kembalikan pasangan dan daftar kwitansi seperti sebelum dilepas? Perubahan kwitansi setelahnya akan hilang.'))return;
+    const c=S.cadanganLepas;S.relasi=c.relasi;S.buktiLain=c.buktiLain;S.manualKw=c.manualKw;delete S.cadanganLepas;
+  }else{
+    if(!confirm('Nyalakan kwitansi otomatis?\n\nBelanja yang belum dipasangkan dan nomor buktinya tidak sama dengan kwitansi yang ada akan dibuatkan kwitansi baru, sehingga bisa dobel.'))return;
+    S.manualKw=false;delete S.cadanganLepas;
+  }
+  save();form();tab('validasi');
+});
 if(!$('main').hidden)form();
 })();
 </script>
