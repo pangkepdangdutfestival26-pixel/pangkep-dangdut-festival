@@ -402,7 +402,7 @@ let printWindow=null;
 
 function printTabShell(){return `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cek & Cetak - Berkas Pencairan</title><style>
 *{box-sizing:border-box}body{margin:0;background:#eef2f4;color:#182b36;font:14px/1.5 system-ui,sans-serif}.toolbar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #dbe2e7;padding:12px 20px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 2px 8px #172b3610}.toolbar strong{font-size:16px}.toolbar button{border:0;border-radius:8px;padding:10px 15px;background:#0d6b5b;color:#fff;font-weight:650;cursor:pointer}.toolbar button.secondary{background:#e8eff0;color:#193b3a}.wrap{max-width:1050px;margin:22px auto;padding:0 18px}.paper{background:#fff;color:#000;font:12pt/1.45 "Times New Roman",serif;padding:24px;margin:14px 0;overflow:visible;box-shadow:0 4px 18px #152a3812}.paper img.kop{width:100%}.paper h2{text-align:center;font-size:13pt;text-decoration:underline}.paper.realisasi-paper{font-size:9pt;line-height:1.25}.realisasi-paper h2{margin:5mm 0 3mm}.realisasi-paper table{font-size:8pt}.realisasi-paper td,.realisasi-paper th{padding:2px 3px}.real-print-group th{background:#eee}.real-print-table{table-layout:fixed}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:3px 6px;vertical-align:top}.n td{border:0}.ttd{display:flex;justify-content:space-between;text-align:center;margin-top:28px;break-inside:avoid}.ttd div{min-width:40%}.gal{display:flex;flex-wrap:wrap;gap:4mm;margin-bottom:5mm}.gal figure{margin:0;width:calc(50% - 2mm);break-inside:avoid}.gal img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border:1px solid #999}.gal figcaption{text-align:center}.warn{border-left:4px solid #d18a26;padding:7px 12px;background:#fff8e9;margin:10px 0}.check{background:#fff;border:1px solid #dce4e8;border-radius:12px;padding:16px;margin-bottom:18px}.check button{border:0;border-radius:8px;padding:9px 14px;background:#0d6b5b;color:#fff}@page{size:A4 portrait;margin:18mm} @media print{body{background:#fff}.toolbar,.check{display:none!important}.wrap{max-width:none;margin:0;padding:0}.paper{box-shadow:none;padding:0;margin:0;min-height:250mm;break-after:page;page-break-after:always}.paper.realisasi-paper{break-before:page;page-break-before:always;break-after:page;page-break-after:always}.paper:last-child{break-after:auto;page-break-after:auto}}
-</style></head><body><div class="toolbar"><strong>Berkas Pencairan · Cek & Cetak (versi 6)</strong><div><button class="secondary" id="refresh">↻ Perbarui dari aplikasi utama</button> <button id="print">Cetak / Simpan PDF</button></div></div><div class="wrap"><div class="check" id="cek"></div><div id="out"></div></div><script>document.getElementById('refresh').addEventListener('click',()=>{if(window.opener)window.opener.postMessage({type:'berkas-print-refresh'},'*')});document.getElementById('print').addEventListener('click',()=>window.print());<\/script></body></html>`}
+</style></head><body><div class="toolbar"><strong>Berkas Pencairan · Cek & Cetak (versi 7)</strong><div><button class="secondary" id="refresh">↻ Perbarui dari aplikasi utama</button> <button id="print">Cetak / Simpan PDF</button></div></div><div class="wrap"><div class="check" id="cek"></div><div id="out"></div></div><script>document.getElementById('refresh').addEventListener('click',()=>{if(window.opener)window.opener.postMessage({type:'berkas-print-refresh'},'*')});document.getElementById('print').addEventListener('click',()=>window.print());<\/script></body></html>`}
 function syncPrintTab(){if(!printWindow||printWindow.closed)return;try{const c=printWindow.document.getElementById('cek'),o=printWindow.document.getElementById('out');if(c&&o){c.innerHTML=$('#cek').innerHTML;o.innerHTML=$('#out').innerHTML}}catch(e){}}
 function openPrintTab(){if(printWindow&&!printWindow.closed){printWindow.focus();dok();syncPrintTab();return}const w=window.open('about:blank','berkasPencairanCetak');if(!w){alertBox('Tab baru diblokir browser. Izinkan pop-up untuk aplikasi ini.');return}printWindow=w;w.document.open();w.document.write(printTabShell());w.document.close();dok();syncPrintTab();w.focus()}
 window.addEventListener('message',e=>{const asal=e.origin===window.location.origin||e.origin==='null'||e.origin==='';if(asal&&e.source===printWindow&&e.data&&e.data.type==='berkas-print-refresh'){dok();syncPrintTab()}});
@@ -993,7 +993,8 @@ const CSS=`
 .paper table:not(.hal)>thead{display:table-header-group}
 .paper table:not(.hal) tr{break-inside:avoid}
 .paper .ikat,.paper tbody.penutup{break-inside:avoid;page-break-inside:avoid}
-.paper tr.baris-ttd>td{border:0}`;
+.paper tr.baris-ttd>td{border:0}
+.paper.kaos-paper,.paper.kaos-paper p,.paper.kaos-paper td,.paper.kaos-paper th{line-height:1.5!important}`;
 /* Dokumentasi video di halaman tersendiri */
 function pisahVideo(out){
   const h=[...out.querySelectorAll('.paper > h3')].find(e=>e.textContent.trim()==='Dokumentasi video');
@@ -1018,10 +1019,14 @@ function ikatTtd(out){
   out.querySelectorAll('.paper > .ttd').forEach(ttd=>{
     let sblm=ttd.previousElementSibling;
     if(!sblm||sblm.matches('img,h2'))return;
-    if(sblm.tagName==='TABLE'&&sblm.rows.length>5){
-      const kolom=Math.max(...[...sblm.rows].map(r=>[...r.cells].reduce((a,c)=>a+c.colSpan,0)));
-      const akhir=[...sblm.rows].slice(-3),tb=sblm.createTBody();
-      tb.className='penutup';tb.append(...akhir);barisTtd(tb,ttd,kolom);return;
+    /* tabel panjang boleh terbelah: 3 baris terakhir turun bersama keterangan dan tanda tangan */
+    let tabel=sblm;const sela=[];
+    while(tabel&&tabel.tagName==='P'&&sela.length<2&&tabel.textContent.length<300){sela.unshift(tabel);tabel=tabel.previousElementSibling}
+    if(tabel&&tabel.tagName==='TABLE'&&tabel.rows.length>5){
+      const kolom=Math.max(...[...tabel.rows].map(r=>[...r.cells].reduce((a,c)=>a+c.colSpan,0)));
+      const akhir=[...tabel.rows].slice(-3),tb=tabel.createTBody();
+      tb.className='penutup';tb.append(...akhir);barisTtd(tb,ttd,kolom);
+      ttd.before(...sela);return;
     }
     const ikat=document.createElement('div');ikat.className='ikat';ttd.before(ikat);ikat.append(ttd);
     if(sblm.classList.contains('gal')&&sblm.children.length>2){
@@ -1047,6 +1052,7 @@ function ulangi(out){
     for(const r of rows){if(r.cells.length&&[...r.cells].every(c=>c.tagName==='TH'))judul.push(r);else break}
     if(judul.length&&judul.length<rows.length)t.createTHead().append(...judul);
   });
+  out.querySelectorAll('.paper > h2').forEach(h=>{if(h.textContent.trim()==='KWITANSI PEMBELIAN KAOS')h.parentElement.classList.add('kaos-paper')});
   ikatTtd(out);
   /* 2. kop surat (dan tanda DRAF bila ada) dibuat berulang */
   out.querySelectorAll('.paper').forEach(p=>{
