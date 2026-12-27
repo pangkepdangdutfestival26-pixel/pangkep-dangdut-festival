@@ -86,7 +86,7 @@ body{overflow-x:clip;-webkit-overflow-scrolling:touch}
   #msg,.app-modal-backdrop,.acc-toolbar{display:none!important}
 }
 </style></head><body>
-<div id="login" style="max-width:360px;margin:30px auto;padding:12px"><label>Password admin<input id="pw" type="password"></label><button id="masuk">Masuk</button><div id="login-err" class="warn" role="alert" hidden></div></div><header hidden><h1>Berkas pencairan kegiatan <small>(versi honor diterima)</small></h1><nav></nav></header>
+<div id="login" style="max-width:360px;margin:30px auto;padding:12px"><label>Password admin<input id="pw" type="password"></label><button id="masuk">Masuk</button><div id="login-err" class="warn" role="alert" hidden></div></div><header hidden><h1>Berkas pencairan kegiatan <small>(versi tanggal honor)</small></h1><nav></nav></header>
 <main hidden><section id="form"></section><section id="foto" hidden></section><section id="dok" hidden><div id="cek"></div><div id="out"></div></section></main>
 <div id="app-modal-backdrop" class="app-modal-backdrop" hidden role="dialog" aria-modal="true"><div class="app-modal" id="app-modal"></div></div>
 <script>
@@ -931,7 +931,7 @@ function panel(){
   return `<p>Format: 001/<input id="no-akhir" value="${esc(S.kodeNo||'GTS-PDF')}" style="width:110px;display:inline">/bulan romawi/tahun transaksi</p>
   ${KEL_HONOR.filter(k=>d.some(o=>o.key==='grp:'+k)).map(k=>`<label>Tanggal pembayaran honor ${k}<input data-tglhonor="${k}" value="${esc(S.tglHonor?.[k]||'')}" placeholder="dd-mm-yyyy"></label>`).join('')}
   ${salah.map(s=>`<div class="warn">${esc(s)}</div>`).join('')}
-  <div style="overflow-x:auto"><table><tr><th>Tanggal</th><th>Dokumen</th><th>Nomor sekarang</th><th>Nomor baru</th></tr>${d.map(o=>`<tr><td>${esc(o.tgl||'-')}</td><td>${esc(o.nama)}</td><td>${esc(o.no||'-')}</td><td>${waktu(o.tgl)===null?'-':o.baru}</td></tr>`).join('')}</table></div>
+  <div style="overflow-x:auto"><table><tr><th>Tanggal</th><th>Dokumen</th><th>Nomor sekarang</th><th>Nomor baru</th></tr>${d.map(o=>`<tr><td style="white-space:nowrap">${esc(String(o.tgl||'-').replace(/^(\d{4})-(\d{2})-(\d{2})$/,'$3-$2-$1'))}</td><td>${esc(o.nama)}</td><td>${esc(o.no||'-')}</td><td>${waktu(o.tgl)===null?'-':o.baru}</td></tr>`).join('')}</table></div>
   <p><button type="button" id="no-terap" ${salah.length?'disabled':''}>Terapkan nomor</button> ${S.cadanganNomor?'<button type="button" id="no-batal">Batalkan penomoran</button>':''}</p>`;
 }
 let buka=false;
@@ -946,6 +946,38 @@ document.addEventListener('change',e=>{const k=e.target.dataset.tglhonor;
   if(k)(S.tglHonor=S.tglHonor||{})[k]=e.target.value.trim();else if(e.target.id==='no-akhir')S.kodeNo=e.target.value.trim();else return;
   save();isi()});
 document.addEventListener('click',e=>{if(e.target.id==='no-terap')terapkan();if(e.target.id==='no-batal')batal()});
+if(!$('main').hidden)form();
+})();
+</script>
+<script>
+/* PILIH NOMOR BUKTI pada tiap baris realisasi */
+(function(){
+const daftar=()=>{const d=[],p=(no,l)=>String(no||'').trim()&&d.push({no:String(no).trim(),l});
+  buktiLain().forEach(x=>p(x.nomor,x.judul||x.kat||'Kwitansi'));
+  KEL_HONOR.forEach(k=>{if(honor().some(h=>kelHonor(h)===k))p(S.noBukti?.[k],'Tanda terima honor '+k)});
+  p(S.kaos?.nomor,'Kwitansi kaos');return d};
+function isiPilihan(){
+  const d=daftar();
+  document.querySelectorAll('#form [data-x$=",k"]').forEach(f=>{
+    const i=+f.dataset.x.split(',')[0],kartu=f.closest('.brs');kartu.querySelector('.vk')?.remove();
+    const nos=String(baris()[i].k||'').split(',').map(s=>s.trim()).filter(Boolean);
+    f.closest('.kol').insertAdjacentHTML('afterend',`<div class="vk"><label>Pilih nomor bukti<select data-vk="${i}"><option value="">${d.length?'Pilih…':'Belum ada dokumen bernomor'}</option>${d.map(b=>`<option value="${esc(b.no)}">${esc(b.no)} · ${esc(b.l)}</option>`).join('')}</select></label>${nos.map(n=>{const m=d.filter(b=>b.no===n);return `<div class="muted">${esc(n)} → ${m.length?m.map(b=>esc(b.l)).join(', '):'nomor tidak ditemukan'}</div>`}).join('')}</div>`);
+  });
+}
+const form0=form;form=function(){form0();isiPilihan();
+  const h=$('#form [data-sec="sec03"] .section-body');
+  if(h)h.insertAdjacentHTML('afterbegin',`<div class="brs"><b>Tanggal pembayaran honor</b><div class="kol">${KEL_HONOR.map(k=>`<label>${k}<input data-tglhonor="${k}" value="${esc(S.tglHonor?.[k]||'')}" placeholder="dd-mm-yyyy"></label>`).join('')}</div></div>`);
+};
+document.addEventListener('change',e=>{
+  const d=e.target.dataset;
+  if(d.vk!==undefined){
+    if(!e.target.value)return;
+    const x=baris()[+d.vk],nos=String(x.k||'').split(',').map(s=>s.trim()).filter(Boolean);
+    if(!nos.includes(e.target.value))nos.push(e.target.value);
+    x.k=nos.join(', ');const f=$(`[data-x="${d.vk},k"]`);if(f)f.value=x.k;
+    save();isiPilihan();
+  }else if(d.vno||d.kaos==='nomor'||/,(nomor|k)$/.test(d.bl||d.x||''))isiPilihan();
+});
 if(!$('main').hidden)form();
 })();
 </script>
