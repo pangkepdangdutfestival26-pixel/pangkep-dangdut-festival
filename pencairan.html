@@ -1,5 +1,5 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Berkas Pencairan Kegiatan</title>
-<meta name="permudah lporan" content="Aplikasi administrasi dan penyusunan dokumen pertanggungjawaban kegiatan by fais09">
+<meta name="permudah laporan" content="Aplikasi administrasi dan penyusunan dokumen pertanggungjawaban kegiatan by Achmad Faisal">
 <style>
 :root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#f3f6f5;--fg:#14302b;--card:#fff;--line:#c9d6d2;--ac:#0d6b5b;--warn:#8a4b00}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1d1a;--fg:#e4efec;--card:#172925;--line:#35504a;--ac:#5cc5ae;--warn:#f0b35e}}
@@ -219,7 +219,7 @@ $('#out').innerHTML=page('SURAT PERMOHONAN PEMBAYARAN',`<p>Nomor: ${g('surat')}<
 +page('INVOICE',`<p>Nomor: ${g('inv')}<br>Kepada: ${g('dinas')}<br>NPWP penyedia: ${g('npwp')}</p>${info}${nil}${rek}${t1}`)
 +page('KWITANSI',`<p>Sudah terima dari: Panitia Pelaksana Kegiatan<br>Uang sebesar: <b>${rp(n)}</b><br>Terbilang: <i>${bil(n).replace(/\s+/g,' ').trim()} rupiah</i><br>Untuk pembayaran: ${g('paket')}, SP ${g('sp')}</p><p>Meterai Rp10.000</p>${t1}`)
 +page('BERITA ACARA SERAH TERIMA',`<p style="text-align:center">Nomor: ${g('bast')}</p><p>Pada tanggal ${g('tgl')}, Penyedia menyerahkan hasil pekerjaan dan PPK menerimanya setelah diperiksa, dengan rincian pada laporan pelaksanaan.</p>${info}<p>Nilai pekerjaan: ${rp(n)}.</p>${t2}`)
-+page('LAPORAN PELAKSANAAN KEGIATAN',`${info}<p><b>Waktu:</b> ${g('giat')}<br><b>Lokasi:</b> ${g('lok')}</p><p style="white-space:pre-wrap">${g('hasil')}</p><h3>Dokumentasi foto</h3>${galeri()}<h3>Dokumentasi video</h3>${[...S.video,...VD].map(x=>`<p style="word-break:break-all">${esc(x.j)}: <a href="${esc(x.u)}">${esc(x.u)}</a></p>`).join('')}${t1}`)+page('REALISASI BELANJA',`${info}${tabelRealisasi()}`).replace('<div class="paper">','<div class="paper realisasi-paper">')+page('LAMPIRAN: KETENTUAN DAN PENILAIAN',ketentuan())+lampiran().map((f,i)=>page('LAMPIRAN '+(i+1),`<p style="text-align:center">${esc(f.cap)}</p><img src="${f.src}" alt="" style="display:block;max-width:100%;max-height:150mm;margin:auto">`)).join('');$('#out').insertAdjacentHTML('beforeend',honorLap(page)+buktiLainLap(page)+ktpLap(page))}
++page('LAPORAN PELAKSANAAN KEGIATAN',`${info}<p><b>Waktu:</b> ${g('giat')}<br><b>Lokasi:</b> ${g('lok')}</p><p style="white-space:pre-wrap">${g('hasil')}</p><h3>Dokumentasi foto</h3>${galeri()}<h3>Dokumentasi video</h3>${[...S.video,...VD].map(x=>`<p style="word-break:break-all">${esc(x.j)}: <a href="${esc(x.u)}">${esc(x.u)}</a></p>`).join('')}${t1}`)+page('REALISASI BELANJA',tabelRealisasi()).replace('<div class="paper">','<div class="paper realisasi-paper">')+page('LAMPIRAN: KETENTUAN DAN PENILAIAN',ketentuan())+lampiran().map((f,i)=>page('LAMPIRAN '+(i+1),`<p style="text-align:center">${esc(f.cap)}</p><img src="${f.src}" alt="" style="display:block;max-width:100%;max-height:150mm;margin:auto">`)).join('');$('#out').insertAdjacentHTML('beforeend',honorLap(page)+buktiLainLap(page)+ktpLap(page))}
 const dokSebelumTambalan=dok;
 dok=function(){hitungHonor();dokSebelumTambalan();$('#cek').insertAdjacentHTML('beforeend',opsiKTP())};
 document.addEventListener('input',e=>{const d=e.target.dataset;if(d.bl){const[i,k]=d.bl.split(','),x=buktiLain()[+i];if(!x)return;x[k]=e.target.value;if(k==='volume'||k==='harga'){x.jumlah=String(angka(x.volume)*angka(x.harga));const ti=document.querySelector(`[data-bl="${i},jumlah"]`);if(ti)ti.value=x.jumlah}totalBuktiLain();save();return}if(d.h){const[i,k]=d.h.split(',');S.honor[i][k]=e.target.value;totalHonor();save();return}if(d.group!==undefined){const old=d.group, val=e.target.value;baris().forEach(x=>{if(x.g===old)x.g=val||'Belanja Lainnya'});e.target.dataset.group=val||'Belanja Lainnya';save();return}if(d.x){const[i,k]=d.x.split(',');S.rows[i][k]=e.target.value;total();save();if(k==='v'||k==='f'||k==='h')refreshRealTotals();return}if(d.kaos){S.kaos=S.kaos||{items:[]};S.kaos[d.kaos]=e.target.value;save();return}if(d.kaosItem){const[i,k]=d.kaosItem.split(',');S.kaos.items[+i][k]=e.target.value;save();return}if(d.dist){const[i,k]=d.dist.split(',');S.distribusiKaos[+i][k]=e.target.value;save();return}if(d.k)S.v[d.k]=e.target.value;else if(d.r)S.real[d.r]=e.target.value;else if(d.c){const f=S.foto[d.c];f.cap=S.cap[f.id]=e.target.value}else if(e.target.id==='pkp')S.pkp=e.target.value;else return;save()});
@@ -344,7 +344,7 @@ function honorLap(page){
     const a=honor().filter(x=>kelHonor(x)===k);
     if(!a.length)return'';
     const sum=f=>a.reduce((t,x)=>t+angka(x[f]),0);
-    return page('TANDA TERIMA HONOR '+k.toUpperCase(),`<p>Kegiatan: ${esc(S.v.paket)}<br>Surat Pesanan: ${esc(S.v.sp)}</p><table style="font-size:9pt"><tr><th>No</th><th>Nama</th><th>Peran</th><th>Frek.</th><th>Honor satuan</th><th>Jumlah bruto</th><th>PPh 21</th><th>Diterima</th><th style="width:20%">Tanda tangan</th></tr>${a.map((x,i)=>`<tr style="height:14mm;break-inside:avoid"><td>${i+1}</td><td>${esc(x.n)}</td><td>${esc(x.p)}</td><td>${frek(x)} ${satuan(x)}</td><td>${rp(frek(x)?angka(x.h)/frek(x):0)}</td><td>${rp(x.h)}</td><td>${rp(x.t)}</td><td>${rp(angka(x.h)-angka(x.t))}</td><td style="padding-left:${i%2?'13%':'6px'}">${i+1}.</td></tr>`).join('')}<tr><th colspan="5">Jumlah</th><th>${rp(sum('h'))}</th><th>${rp(sum('t'))}</th><th>${rp(sum('h')-sum('t'))}</th><th></th></tr></table><div class="ttd"><div></div><div>Pangkajene, ....................<br>Yang membayarkan,<br>${esc(S.v.cv)}<br><br><br><br><b><u>${esc(S.v.dir)||'....................'}</u></b></div></div>`);
+    return page('TANDA TERIMA HONOR '+k.toUpperCase(),`<table style="font-size:9pt"><tr><th>No</th><th>Nama</th><th>Peran</th><th>Frek.</th><th>Honor satuan</th><th>Jumlah bruto</th><th>PPh 21</th><th>Diterima</th><th style="width:20%">Tanda tangan</th></tr>${a.map((x,i)=>`<tr style="height:14mm;break-inside:avoid"><td>${i+1}</td><td>${esc(x.n)}</td><td>${esc(x.p)}</td><td>${frek(x)} ${satuan(x)}</td><td>${rp(frek(x)?angka(x.h)/frek(x):0)}</td><td>${rp(x.h)}</td><td>${rp(x.t)}</td><td>${rp(angka(x.h)-angka(x.t))}</td><td style="padding-left:${i%2?'13%':'6px'}">${i+1}.</td></tr>`).join('')}<tr><th colspan="5">Jumlah</th><th>${rp(sum('h'))}</th><th>${rp(sum('t'))}</th><th>${rp(sum('h')-sum('t'))}</th><th></th></tr></table><div class="ttd"><div></div><div>Pangkajene, ....................<br>Yang membayarkan,<br>${esc(S.v.cv)}<br><br><br><br><b><u>${esc(S.v.dir)||'....................'}</u></b></div></div>`);
   }).join('');
 }
 // Pengelompokan kwitansi mengikuti kelompok HPS; HPS hanya acuan klasifikasi, bukan harga baku.
@@ -391,7 +391,7 @@ function buktiLainLap(page){
  return page('KWITANSI PEMBAYARAN',`<p class="doc-number">Nomor: ${esc(x.nomor||'................................')}</p><p>Sudah terima dari: <b>${esc((x.pembayar&&x.pembayar!==S.v.dinas)?x.pembayar:'Panitia Pelaksana Kegiatan')}</b><br>Telah dibayarkan kepada: <b>${esc(x.penerima||'................................')}</b></p><p>Uang sejumlah:</p><div class="nominal-box">${rp(j)}</div><p class="receipt-terbilang">Terbilang: <i>${terbilang}</i></p><table><tr><th>Nama barang / jasa</th><th>Volume</th><th>Harga satuan</th><th>Total</th></tr><tr><td>${esc(x.judul||x.kat)}</td><td>${esc(x.volume||'1')} ${esc(x.satuan||'')}</td><td>${rp(harga)}</td><td>${rp(j)}</td></tr></table><p>Uraian pembayaran:</p><p style="white-space:pre-wrap">${esc(x.rincian||x.judul||'')}</p><p>Tanggal transaksi: ${esc(x.tanggal||'................................')}</p><div class="ttd"><div></div><div>Pangkajene, ${esc(x.tanggal||'....................')}<br>Penerima,<br><br><br><br><b><u>${esc(x.penerima||'................................')}</u></b></div></div>`);
  }).join('');
  const k=S.kaos||{items:[]},items=k.items||[],total=items.reduce((a,x)=>a+angka(x.jumlah)*angka(x.harga),0);
- if(k.vendor||items.length)out+=page('KWITANSI PEMBELIAN KAOS',`<p class="doc-number">Nomor: ${esc(k.nomor||'........................')}</p><p>Tanggal: ${esc(k.tanggal||'........................')}</p><p>Vendor: <b>${esc(k.vendor||'........................')}</b><br>Pembeli / penerima tagihan: <b>${esc(k.pembeli||S.v.cv||'........................')}</b></p><table><tr><th>No.</th><th>Jenis / spesifikasi</th><th>Ukuran</th><th>Jumlah</th><th>Harga satuan</th><th>Total</th></tr>${items.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.jenis)}</td><td>${esc(x.ukuran)}</td><td>${esc(x.jumlah)}</td><td>${rp(x.harga)}</td><td>${rp(angka(x.jumlah)*angka(x.harga))}</td></tr>`).join('')}<tr><th colspan="5">Total pembayaran</th><th>${rp(total)}</th></tr></table><p>Keterangan: ${esc(k.keterangan||'Pembelian kaos kegiatan')}</p><p>Terbilang: ${bil(total).replace(/\\s+/g,' ').trim()} rupiah</p><div class="ttd"><div></div><div>Pangkajene, ${esc(k.tanggal||'................')}<br>Vendor,<br><br><br><br><b><u>${esc(k.vendor||'................')}</u></b></div></div>`);
+ if(k.vendor||items.length)out+=page('KWITANSI PEMBELIAN KAOS',`<p class="doc-number">Nomor: ${esc(k.nomor||'........................')}</p><p>Vendor: <b>${esc(k.vendor||'........................')}</b><br>Pembeli / penerima tagihan: <b>${esc(k.pembeli||S.v.cv||'........................')}</b></p><table><tr><th>No.</th><th>Jenis / spesifikasi</th><th>Ukuran</th><th>Jumlah</th><th>Harga satuan</th><th>Total</th></tr>${items.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.jenis)}</td><td>${esc(x.ukuran)}</td><td>${esc(x.jumlah)}</td><td>${rp(x.harga)}</td><td>${rp(angka(x.jumlah)*angka(x.harga))}</td></tr>`).join('')}<tr><th colspan="5">Total pembayaran</th><th>${rp(total)}</th></tr></table><p>Keterangan: ${esc(k.keterangan||'Pembelian kaos kegiatan')}</p><p>Terbilang: ${bil(total).replace(/\\s+/g,' ').trim()} rupiah</p><div class="ttd"><div></div><div>Pangkajene, ${esc(k.tanggal||'................')}<br>Vendor,<br><br><br><br><b><u>${esc(k.vendor||'................')}</u></b></div></div>`);
  const d=S.distribusiKaos||[],dibeli=items.reduce((a,x)=>a+angka(x.jumlah),0),dibagikan=d.reduce((a,x)=>a+angka(x.jumlah),0);
  if(S.kaos)out+=page('DAFTAR TANDA TERIMA PENGAMBILAN KAOS',`<p>Kegiatan: ${esc(S.v.paket||'........................')}</p><p>Vendor: ${esc(k.vendor||'........................')} | Total dibeli: ${dibeli} pcs</p><table><tr><th>No.</th><th>Nama Penerima</th><th>Ukuran Kaos</th><th>Jumlah</th><th>Tanggal Terima</th><th>Tanda Tangan</th></tr>${(d.length?d:Array.from({length:10},()=>({}))).map((x,i)=>`<tr style="height:19mm"><td>${i+1}</td><td>${esc(x.nama||'')}</td><td>${esc(x.ukuran||'')}</td><td>${esc(x.jumlah||'')}</td><td>${esc(x.tanggal||'')}</td><td></td></tr>`).join('')}<tr><th colspan="3">Total dibagikan</th><th>${dibagikan}</th><th colspan="2">Sisa: ${dibeli-dibagikan}</th></tr></table>`);
  return out;
@@ -821,7 +821,11 @@ const CSS=`.real-print-table td.tgh,.real-print-table th{text-align:center!impor
 .kw-paper p{margin:2.5mm 0}
 .kw-paper .doc-number{text-align:center;font-weight:bold;margin:0 0 4mm}
 .kw-paper .nominal-box{border:0.75pt solid #000;padding:2.5mm 3mm;margin:0 0 2.5mm;min-height:0;font-weight:bold}
-.kw-paper .receipt-terbilang{margin:0 0 3mm}`;
+.kw-paper .receipt-terbilang{margin:0 0 3mm}
+.paper .doc-number{text-align:center;font-weight:bold;margin:0 0 4mm}
+.nominal-seni{display:block;width:100mm;max-width:100%;height:auto;margin:0 0 3mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cek-saja{background:#fff6d6}
+@media print{.cek-saja{display:none!important}}`;
 document.head.insertAdjacentHTML('beforeend','<style>'+CSS+`
 #form input[data-x$=",v"],#form input[data-x$=",f"],#form input[data-x$=",s"]{text-align:center}
 #form input[data-x$=",h"]{text-align:right}</style>`);
@@ -866,13 +870,13 @@ dok=function(){
 const akun=n=>`<div class="akun"><span>Rp</span><span>${Math.round(+n||0)?Math.round(+n).toLocaleString('id-ID'):'-'}</span></div>`;
 tabelRealisasi=function(){
   const t=belanja(),d=dpp()-t;
-  const isi=kelompokBelanja().map(([g,items],gi)=>`<tr class="real-print-group"><th colspan="6">${gi+1}. ${esc(g)}</th><th>${akun(items.reduce((a,z)=>a+jml(z.x),0))}</th><th></th></tr>`
-    +items.map(({x},i)=>`<tr><td class="tgh">${i+1}</td><td>${esc(x.n)}</td><td class="tgh">${esc(x.v||0)}</td><td class="tgh">${esc(x.f||1)}</td><td class="tgh">${esc(x.s)}</td><td>${akun(x.h)}</td><td>${akun(jml(x))}</td><td>${esc(x.k)}</td></tr>`).join('')).join('');
-  return `<table class="real-print-table"><thead><tr><th style="width:6%">No.</th><th>Uraian rincian</th><th style="width:7%">Vol.</th><th style="width:8%">Frek.</th><th style="width:10%">Satuan</th><th style="width:15%">Harga satuan</th><th style="width:16%">Jumlah</th><th style="width:12%">No. bukti</th></tr></thead><tbody>${isi}
-<tr><th colspan="6" class="kiri">TOTAL REALISASI BELANJA</th><th>${akun(t)}</th><th></th></tr>
-<tr><td colspan="6">Nilai SP sebelum PPN</td><td>${akun(dpp())}</td><td></td></tr>
-<tr><td colspan="6">${d<0?'Kelebihan belanja':'Selisih (sisa)'}</td><td>${akun(Math.abs(d))}</td><td></td></tr></tbody></table>
-<div class="ttd"><div></div><div>Pangkajene, ${esc(S.v.tgl||'....................')}<br>${esc(S.v.cv||'Penyedia')}<br><br><br><br><b><u>${esc(S.v.dir||'....................')}</u></b><br>Direktur</div></div>`;
+  const isi=kelompokBelanja().map(([g,items],gi)=>`<tr class="real-print-group"><th colspan="6">${gi+1}. ${esc(g)}</th><th>${akun(items.reduce((a,z)=>a+jml(z.x),0))}</th><th class="cek-saja"></th></tr>`
+    +items.map(({x},i)=>`<tr><td class="tgh">${i+1}</td><td>${esc(x.n)}</td><td class="tgh">${esc(x.v||0)}</td><td class="tgh">${esc(x.f||1)}</td><td class="tgh">${esc(x.s)}</td><td>${akun(x.h)}</td><td>${akun(jml(x))}</td><td class="cek-saja">${esc(x.k)}</td></tr>`).join('')).join('');
+  return `<table class="real-print-table"><thead><tr><th style="width:6%">No.</th><th>Uraian rincian</th><th style="width:7%">Vol.</th><th style="width:8%">Frek.</th><th style="width:10%">Satuan</th><th style="width:15%">Harga satuan</th><th style="width:16%">Jumlah</th><th class="cek-saja" style="width:12%">No. bukti</th></tr></thead><tbody>${isi}
+<tr><th colspan="6" class="kiri">TOTAL REALISASI BELANJA</th><th>${akun(t)}</th><th class="cek-saja"></th></tr>
+<tr class="cek-saja"><td colspan="6">Nilai SP sebelum PPN</td><td>${akun(dpp())}</td><td></td></tr>
+<tr class="cek-saja"><td colspan="6">${d<0?'Kelebihan belanja':'Selisih (sisa)'}</td><td>${akun(Math.abs(d))}</td><td></td></tr></tbody></table>
+<div class="ttd"><div></div><div>Pangkajene, ${esc(S.v.tglReal||'....................')}<br>${esc(S.v.cv||'Penyedia')}<br><br><br><br><b><u>${esc(S.v.dir||'....................')}</u></b><br>Direktur</div></div>`;
 };
 
 /* ---------- Nomor kwitansi tidak boleh ganda ---------- */
@@ -915,7 +919,11 @@ function hias(){
   });
 }
 const form0=form;
-form=function(){form0();ubahInputTgl();hias()};
+form=function(){
+  form0();
+  const b=$('#form [data-sec="sec02"] .section-body');
+  if(b)b.insertAdjacentHTML('afterbegin',`<label>Tanggal realisasi belanja (tampil di hasil cetak)<input type="text" data-k="tglReal" value="${esc(S.v.tglReal||'')}" placeholder="Contoh: 18-12-2026"></label>`);
+  ubahInputTgl();hias()};
 document.addEventListener('input',hias);
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-tabkw]');if(!b)return;
@@ -1027,9 +1035,14 @@ function klik(e){
   }else return;
   form();save();gambar();
 }
+const kotakNominal=teks=>{const angkaSaja=teks.replace(/^Rp\s*/,'');return `<svg class="nominal-seni" viewBox="0 0 370 72" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${teks}">
+<rect x="0" y="0" width="370" height="72" fill="#fefefe"/>
+<path d="M0 2H370M0 70H370" stroke="#555555" stroke-width="2"/><path d="M0 7H370M0 65H370" stroke="#555555" stroke-width="0.8"/>
+<path d="M0 10H66L52 62H0Z" fill="#f3f3f3"/><path d="M71 12H366L352 60H58Z" fill="#eeeeee" stroke="#d4d4d4" stroke-width="0.8"/>
+<g fill="#2b1608" font-family="Times New Roman,serif" font-weight="bold"><text x="10" y="47" font-size="30">Rp</text><text x="96" y="45" font-size="25">${angkaSaja}</text></g></svg>`};
 const lapKw=buktiLainLap;
 buktiLainLap=function(page){return lapKw((t,b)=>/^KWITANSI PEM/.test(t)
-  ?page(t,b.replace(/<p>Tanggal transaksi:[^<]*<\/p>/,'')).replace('class="paper"','class="paper kw-paper"')
+  ?page(t,b.replace(/<p>Tanggal transaksi:[^<]*<\/p>/,'').replace(/<div class="nominal-box">([^<]*)<\/div>/,(m,v)=>kotakNominal(v))).replace('class="paper"','class="paper kw-paper"')
   :page(t,b))};
 if(!$('main').hidden)form();
 })();
