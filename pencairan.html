@@ -484,15 +484,15 @@ document.addEventListener('change',e=>{const u=e.target.dataset.urut;if(!u)retur
 function ringkas(){const c=[...document.querySelectorAll('#form .dash-head .dash-card')];if(c.length<4)return;
  const kw=buktiLain().reduce((t,x)=>t+angka(x.jumlah),0),hn=honor().reduce((t,x)=>t+angka(x.h),0);
  /* kaos dihitung dari bagian kaos, kecuali sudah ada kwitansinya di daftar kwitansi */
- const adaKw=buktiLain().some(x=>/kaos/i.test([x.judul,x.kat,x.rincian].join(' '))),ks=adaKw?0:(S.kaos?.items||[]).reduce((t,x)=>t+angka(x.jumlah)*angka(x.harga),0);
+ const adaKw=buktiLain().some(x=>/kaos|seragam/i.test([x.judul,x.kat,x.rincian].join(' '))),ks=adaKw?0:(S.kaos?.items||[]).reduce((t,x)=>t+angka(x.jumlah)*angka(x.harga),0);
  const total=kw+hn+ks,sel=Math.round(belanja()-total),kecil_=t=>`<span style="display:block">${t}</span>`;
  [[c[2],kw],[c[3],hn]].forEach(([k,v])=>{k.querySelector('.vjml')?.remove();k.insertAdjacentHTML('beforeend',`<span class="vjml" style="display:block">Total <b style="display:inline">${rp(v)}</b></span>`)});
  let k=c[4];if(!k){k=document.createElement('div');k.className='dash-card';c[3].after(k)}
  k.innerHTML=`<span>Realisasi pengeluaran</span><b>${rp(total)}</b>`+kecil_(sel===0?'✅ Sama dengan realisasi belanja':`⚠️ ${sel>0?'Kurang':'Lebih'} ${rp(Math.abs(sel))} dari realisasi belanja`)+(ks?kecil_('Termasuk kaos '+rp(ks)):'');
  c[1].querySelector('b').textContent=rp(belanja());
  /* pembanding per kelompok */
- const bl={h:0,k:0,l:0};baris().forEach(x=>bl[/project manager|show director|stage manager|koordinator|kru produksi|usher|^mc\b|juri|pemain musik/i.test(x.n)?'h':/kaos/i.test(x.n)?'k':'l']+=jml(x));
- const kwKaos=buktiLain().filter(x=>/kaos/i.test([x.judul,x.kat,x.rincian].join(' '))).reduce((t,x)=>t+angka(x.jumlah),0);
+ const bl={h:0,k:0,l:0};baris().forEach(x=>bl[/tenaga kerja|personil/i.test(x.g)?'h':/kaos|seragam/i.test(x.n)?'k':'l']+=jml(x));
+ const kwKaos=buktiLain().filter(x=>/kaos|seragam/i.test([x.judul,x.kat,x.rincian].join(' '))).reduce((t,x)=>t+angka(x.jumlah),0);
  const data=[['Honor',bl.h,hn],['Kaos',bl.k,kwKaos+ks],['Lainnya (kwitansi)',bl.l,kw-kwKaos],['Total',bl.h+bl.k+bl.l,total]];
  let el=$('#vbanding');if(!el){el=document.createElement('div');el.id='vbanding';el.style.cssText='overflow-x:auto;margin-top:14px;background:#fff;color:#182b36;border-radius:10px;padding:8px;width:100%';c[0].parentElement.after(el)}
  el.innerHTML='<table style="width:100%;font-size:13px;border-collapse:collapse"><tr><th style="text-align:left">Kelompok</th><th style="text-align:right">Realisasi belanja</th><th style="text-align:right">Bukti pengeluaran</th><th style="text-align:right">Selisih</th></tr>'+data.map(([n,a,b])=>{const d=Math.round(b-a),r=v=>`<td style="text-align:right;padding:4px">${v}</td>`;return `<tr style="border-top:1px solid #dbe2e7${n==='Total'?';font-weight:700':''}"><td>${n}</td>${r(rp(a))}${r(rp(b))}${r(d===0?'✅ Sama':(d>0?'⚠️ Bukti lebih ':'⚠️ Bukti kurang ')+rp(Math.abs(d)))}</tr>`}).join('')+'</table>'}
@@ -514,7 +514,7 @@ function periksaBerkas(){
   KEL_HONOR.forEach(k=>{const a=honor().filter(h=>kelHonor(h)===k);if(a.length)docs.push({no:S.noBukti?.[k],id:'grp:'+k,nama:'Honor '+k,nilai:a.reduce((t,h)=>t+num(h.h),0),go:['grp',k]})});
   const kaos=(S.kaos?.items||[]).reduce((t,x)=>t+num(x.jumlah)*num(x.harga),0);
   if(kaos){
-    const kw=buktiLain().find(x=>/kaos/i.test([x.judul,x.kat,x.rincian].join(' ')));
+    const kw=buktiLain().find(x=>/kaos|seragam/i.test([x.judul,x.kat,x.rincian].join(' ')));
     if(kw)lapor('Kaos dicatat di dua tempat','Ada di bagian Kaos ('+rp(kaos)+') dan di kwitansi "'+(kw.judul||kw.kat)+'" ('+rp(kw.jumlah)+'). Yang dihitung hanya kwitansi.',['kaos',0],'kaos|'+kw.id);
     else docs.push({no:S.kaos.nomor,id:'kaos',nama:'Kwitansi kaos',nilai:kaos,go:['kaos',0]});
   }
@@ -890,7 +890,7 @@ const rapi=s=>String(s||'').replace(/\s+/g,'').toLowerCase(),pecah=s=>String(s||
 function dokumen(){
   const a=buktiLain().map(x=>({key:'kw:'+x.id,nama:x.judul||x.kat||'Kwitansi',tgl:x.tanggal,no:x.nomor,set:v=>x.nomor=v}));
   KEL_HONOR.forEach(k=>{if(honor().some(h=>kelHonor(h)===k))a.push({key:'grp:'+k,nama:'Honor '+k,tgl:S.tglHonor?.[k],no:S.noBukti?.[k],set:v=>(S.noBukti=S.noBukti||{})[k]=v})});
-  if((S.kaos?.items||[]).some(x=>angka(x.jumlah)*angka(x.harga))&&!buktiLain().some(x=>/kaos/i.test([x.judul,x.kat,x.rincian].join(' '))))
+  if((S.kaos?.items||[]).some(x=>angka(x.jumlah)*angka(x.harga))&&!buktiLain().some(x=>/kaos|seragam/i.test([x.judul,x.kat,x.rincian].join(' '))))
     a.push({key:'kaos',nama:'Kwitansi kaos',tgl:S.kaos.tanggal,no:S.kaos.nomor,set:v=>S.kaos.nomor=v});
   return a;
 }
